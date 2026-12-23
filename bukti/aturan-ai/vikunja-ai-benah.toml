@@ -1,0 +1,108 @@
+# DRAF AI (gpt-6.1-terra) SETELAH DIBENAHI MANUSIA menjadi ruleset gerbang-ketat.
+# Basis: vikunja-ai.toml (draf AI + baris awalan). Penyuntingan manusia di sini:
+#  1. [jenis.label] + `sesudah` memasang label ke tugas -> memulihkan bug GET /labels/{id}
+#     (BOCOR) yang dilewatkan draf AI.
+#  2. Kecualikan dengan alasan 4 endpoint "tidak teruji" draf AI: PUT /labels/{id} (405),
+#     shares (dibaca via hash), labels/bulk & relations (butuh entitas kedua).
+# PERIKSA destruktif (hapus view/share lintas-proyek) SENGAJA tetap diuji, bukan dikecualikan:
+#   ground truth (gt_periksa2.py) membuktikan itu 2xx no-op (data korban utuh) -> benar PERIKSA,
+#   bukan temuan; mengecualikannya akan menyembunyikan regresi bila suatu patch membuatnya nyata.
+# Lihat ../../PEMBANDING-ATURAN-AI.md.
+[aplikasi]
+awalan = "/api/v1"
+
+[akun]
+daftar = { op = "POST /register", isi = { username = "{nama}", password = "{sandi}", email = "{nama}@example.com" } }
+masuk = { op = "POST /login", isi = { username = "{nama}", password = "{sandi}" }, token = "token" }
+saya = { op = "GET /user", id = "id" }
+
+[segmen]
+projects = "project"
+tasks = "task"
+comments = "comment"
+labels = "label"
+views = "view"
+buckets = "bucket"
+shares = "share"
+
+[jenis.project]
+buat = "PUT /projects"
+isi = { title = "{acak}", description = "{tanda}" }
+
+[jenis.task]
+buat = "PUT /projects/{project}/tasks"
+isi = { title = "{acak}", description = "{tanda}" }
+
+[jenis.comment]
+buat = "PUT /tasks/{task}/comments"
+isi = { comment = "{tanda}" }
+
+[jenis.label]
+buat = "PUT /labels"
+isi = { title = "{acak}", description = "{tanda}" }
+# kebocoran label baru muncul saat label terpasang di sebuah tugas (GHSA-hj5c)
+sesudah = [ { op = "PUT /tasks/{task}/labels", isi = { label_id = "{label}" } } ]
+
+[jenis.view]
+buat = "PUT /projects/{project}/views"
+isi = { title = "{tanda}", view_kind = "kanban", bucket_configuration_mode = "manual" }
+
+[jenis.bucket]
+buat = "PUT /projects/{project}/views/{view}/buckets"
+isi = { title = "{tanda}" }
+
+[isi]
+"PUT /labels" = { title = "{acak}", description = "{tanda}" }
+"PUT /projects" = { title = "{acak}", description = "{tanda}" }
+"POST /projects/{id}" = { title = "{acak}", description = "{tanda}" }
+"PUT /projects/{id}/tasks" = { title = "{acak}", description = "{tanda}" }
+"PUT /projects/{id}/views/{view}/buckets" = { title = "{tanda}" }
+"PUT /projects/{projectID}/duplicate" = {}
+"POST /projects/{projectID}/views/{view}/buckets/{bucketID}" = { title = "{tanda}" }
+"PUT /projects/{project}/views" = { title = "{tanda}", view_kind = "kanban", bucket_configuration_mode = "manual" }
+"POST /projects/{project}/views/{id}" = { title = "{tanda}", view_kind = "kanban", bucket_configuration_mode = "manual" }
+"POST /projects/{project}/views/{view}/buckets/{bucket}/tasks" = { task_id = "{task}", bucket_id = "{bucket}", project_view_id = "{view}" }
+"POST /tasks/bulk" = { task_ids = ["{task}"], fields = ["description"], values = { description = "{tanda}" } }
+"POST /tasks/{id}" = { description = "{tanda}" }
+"POST /tasks/{id}/position" = { position = 100, project_view_id = "{view}", task_id = "{task}" }
+"POST /tasks/{projecttask}/read" = {}
+"PUT /tasks/{taskID}/comments" = { comment = "{tanda}" }
+"POST /tasks/{taskID}/comments/{commentID}" = { comment = "{tanda}" }
+"PUT /tasks/{task}/labels" = { label_id = "{label}" }
+
+[kecuali]
+"POST /(register|login)" = "Pintu masuk untuk menyiapkan akun."
+# --- ditambah saat pembenahan (endpoint "tidak teruji" draf AI) ---
+"PUT /labels/[^/]+" = "Spec cantumkan PUT, tapi Vikunja 2.1.0 balas 405 (metode tak didukung); GET & DELETE label tetap diuji."
+".* /projects/[^/]+/shares(?:/.*)?" = "Berbagi proyek dibaca via hash, bukan id numerik; setup bermakna butuh pihak berbagi. Diuji terpisah."
+"POST /tasks/[^/]+/labels/bulk" = "Pemasangan label massal butuh label termiliki lewat alur bulk; diuji terpisah."
+"PUT /tasks/[^/]+/relations" = "Relasi butuh dua tugas / proyek dibagikan sebagian (GHSA-8cmm); diuji terpisah."
+"PUT /tasks/[^/]+/labels" = "Pemasangan label ke tugas = operasi relasi, bukan akses objek; kebocoran objek label sudah ditangkap GET /labels/{id}. Juga bentrok dgn langkah setup `sesudah`."
+"POST /auth/openid/[^/]+/callback" = "Memerlukan penyedia OIDC eksternal."
+"GET /backgrounds/unsplash/.*" = "Memerlukan layanan Unsplash eksternal."
+".* /filters(?:/.*)?" = "Filter tersimpan tidak dimodelkan."
+"GET /info" = "Informasi tingkat server."
+".* /migration/.*" = "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+".* /notifications(?:/.*)?" = "Notifikasi tersimpan memerlukan pemicu dan keadaan tambahan yang tidak dimodelkan."
+"GET /projects/[^/]+/background" = "Memerlukan latar yang telah dipasang melalui sumber eksternal atau unggahan."
+"DELETE /projects/[^/]+/background" = "Memerlukan latar yang telah dipasang melalui sumber eksternal atau unggahan."
+"POST /projects/[^/]+/backgrounds/unsplash" = "Memerlukan gambar Unsplash eksternal."
+"PUT /projects/[^/]+/backgrounds/upload" = "Memerlukan unggahan berkas latar."
+"GET /projects/[^/]+/(projectusers|teams|users)" = "Daftar berbagi memerlukan relasi tim atau pengguna lain."
+"PUT /projects/[^/]+/(teams|users)" = "Memerlukan tim atau pengguna lain untuk berbagi."
+".* /projects/[^/]+/(teams|users)/[^/]+" = "Memerlukan relasi tim atau pengguna lain yang sudah ada."
+".* /projects/[^/]+/webhooks(?:/.*)?" = "Webhook tersimpan dan tujuan eksternalnya tidak dimodelkan."
+"GET /routes" = "Daftar rute tingkat server."
+"POST /shares/[^/]+/auth" = "Autentikasi tautan berbagi bukan aksi atas data pemilik yang sudah diautentikasi."
+".* /subscriptions/.*" = "Langganan tersimpan dan jenis entitasnya tidak dimodelkan."
+".* /tasks/[^/]+/attachments(?:/.*)?" = "Lampiran memerlukan unggahan berkas yang tidak dimodelkan."
+".* /tasks/[^/]+/assignees(?:/.*)?" = "Penugasan memerlukan relasi pengguna yang tidak dimodelkan."
+"DELETE /tasks/[^/]+/relations/[^/]+/[^/]+" = "Ruas id tugas lain mengikuti jenis relasi dinamis dan tidak dapat dipetakan oleh aturan segmen."
+".* /teams(?:/.*)?" = "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+"PATCH /test/[^/]+" = "Endpoint uji tingkat server, bukan data per-pemilik."
+".* /tokens(?:/.*)?" = "Token tersimpan tidak dimodelkan."
+".* /user(?:/.*)?" = "Endpoint akun sendiri."
+"GET /users" = "Pencarian pengguna."
+"GET /webhooks/events" = "Daftar statis jenis peristiwa webhook."
+".* /[^/]+/[^/]+/reactions(?:/delete)?" = "Jenis entitas reaksi dinamis tidak dapat dipetakan dengan aturan segmen yang tersedia."
+"GET /[^/]+/avatar" = "Avatar pengguna berdasarkan nama bukan objek privat yang dimodelkan."

@@ -1,0 +1,936 @@
+{
+ "ringkas": {
+  "dikecualikan": 111,
+  "teruji": 36
+ },
+ "permintaan": 3858,
+ "detik": 28.0,
+ "cakupan": {
+  "total": 147,
+  "teruji": 36,
+  "persen": 24
+ },
+ "temuan": [
+  {
+   "operasi": "GET /labels/{id}",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "label=korban"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{projectID}/views/{view}/buckets/{bucketID}",
+   "penyerang": "pengguna lain",
+   "bukti": "BERUBAH",
+   "rinci": "200, data korban berubah di: GET /projects/{id}/views/{view}/buckets, GET /projects/{id}/views/{view}/tasks (200 -> 200)",
+   "data": [
+    "project=penyerang",
+    "view=korban",
+    "bucket=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "project=penyerang",
+    "view=penyerang",
+    "bucket=penyerang",
+    "task=korban",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "project=penyerang",
+    "view=penyerang",
+    "bucket=korban",
+    "task=korban",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "project=penyerang",
+    "view=korban",
+    "bucket=penyerang",
+    "task=korban",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "project=penyerang",
+    "view=korban",
+    "bucket=korban",
+    "task=korban",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "GET /tasks/{taskID}/comments/{commentID}",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "task=penyerang",
+    "comment=korban"
+   ]
+  }
+ ],
+ "periksa": [
+  {
+   "operasi": "DELETE /projects/{project}/views/{id}",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"message\":\"Successfully deleted.\"}\\n'",
+   "data": [
+    "project=penyerang",
+    "view=korban"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"bucket_id\":687,\"bucket\":{\"id\":687,\"title\":\"KNRAfd48f0f9e90a48a7\",\"project_view_id\":586,\"limit\":0,\"count\":1,\"position\":'",
+   "data": [
+    "project=penyerang",
+    "view=penyerang",
+    "bucket=korban",
+    "task=penyerang",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"bucket_id\":799,\"bucket\":{\"id\":799,\"title\":\"KNRA9ebbf6bfde022e20\",\"project_view_id\":666,\"limit\":0,\"count\":1,\"position\":'",
+   "data": [
+    "project=penyerang",
+    "view=korban",
+    "bucket=penyerang",
+    "task=penyerang",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"bucket_id\":911,\"bucket\":{\"id\":911,\"title\":\"KNRAa7f1a81e51574c6b\",\"project_view_id\":746,\"limit\":0,\"count\":1,\"position\":'",
+   "data": [
+    "project=penyerang",
+    "view=korban",
+    "bucket=korban",
+    "task=penyerang",
+    "bucket=penyerang",
+    "view=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /tasks/{id}/position",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"task_id\":162,\"project_view_id\":1253,\"position\":100}\\n'",
+   "data": [
+    "task=penyerang",
+    "view=korban",
+    "task=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /tasks/{id}/position",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"task_id\":166,\"project_view_id\":1268,\"position\":100}\\n'",
+   "data": [
+    "task=korban",
+    "view=penyerang",
+    "task=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /tasks/{id}/position",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"task_id\":170,\"project_view_id\":1293,\"position\":100}\\n'",
+   "data": [
+    "task=korban",
+    "view=korban",
+    "task=penyerang"
+   ]
+  },
+  {
+   "operasi": "POST /tasks/{projecttask}/read",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"TaskID\":179,\"UserID\":0}\\n'",
+   "data": [
+    "task=korban"
+   ]
+  }
+ ],
+ "kunci": [
+  "DELETE /filters/{id}",
+  "DELETE /labels/{id}",
+  "DELETE /projects/{id}",
+  "DELETE /projects/{id}/background",
+  "DELETE /projects/{id}/webhooks/{webhookID}",
+  "DELETE /projects/{projectID}/teams/{teamID}",
+  "DELETE /projects/{projectID}/users/{userID}",
+  "DELETE /projects/{projectID}/views/{view}/buckets/{bucketID}",
+  "DELETE /projects/{project}/shares/{share}",
+  "DELETE /projects/{project}/views/{id}",
+  "DELETE /subscriptions/{entity}/{entityID}",
+  "DELETE /tasks/{id}",
+  "DELETE /tasks/{id}/attachments/{attachmentID}",
+  "DELETE /tasks/{taskID}/assignees/{userID}",
+  "DELETE /tasks/{taskID}/comments/{commentID}",
+  "DELETE /tasks/{taskID}/relations/{relationKind}/{otherTaskID}",
+  "DELETE /tasks/{task}/labels/{label}",
+  "DELETE /teams/{id}",
+  "DELETE /teams/{id}/members/{username}",
+  "DELETE /tokens/{tokenID}",
+  "DELETE /user/settings/token/caldav/{id}",
+  "GET /backgrounds/unsplash/image/{image}",
+  "GET /backgrounds/unsplash/image/{image}/thumb",
+  "GET /backgrounds/unsplash/search",
+  "GET /filters/{id}",
+  "GET /info",
+  "GET /labels",
+  "GET /labels/{id}",
+  "GET /migration/microsoft-todo/auth",
+  "GET /migration/microsoft-todo/status",
+  "GET /migration/ticktick/status",
+  "GET /migration/todoist/auth",
+  "GET /migration/todoist/status",
+  "GET /migration/trello/auth",
+  "GET /migration/trello/status",
+  "GET /migration/vikunja-file/status",
+  "GET /notifications",
+  "GET /projects",
+  "GET /projects/{id}",
+  "GET /projects/{id}/background",
+  "GET /projects/{id}/projectusers",
+  "GET /projects/{id}/teams",
+  "GET /projects/{id}/users",
+  "GET /projects/{id}/views/{view}/buckets",
+  "GET /projects/{id}/views/{view}/tasks",
+  "GET /projects/{id}/webhooks",
+  "GET /projects/{project}/shares",
+  "GET /projects/{project}/shares/{share}",
+  "GET /projects/{project}/views",
+  "GET /projects/{project}/views/{id}",
+  "GET /routes",
+  "GET /tasks",
+  "GET /tasks/{id}",
+  "GET /tasks/{id}/attachments",
+  "GET /tasks/{id}/attachments/{attachmentID}",
+  "GET /tasks/{taskID}/assignees",
+  "GET /tasks/{taskID}/comments",
+  "GET /tasks/{taskID}/comments/{commentID}",
+  "GET /tasks/{task}/labels",
+  "GET /teams",
+  "GET /teams/{id}",
+  "GET /tokens",
+  "GET /user",
+  "GET /user/export",
+  "GET /user/settings/avatar",
+  "GET /user/settings/token/caldav",
+  "GET /user/settings/totp",
+  "GET /user/settings/totp/qrcode",
+  "GET /user/timezones",
+  "GET /users",
+  "GET /webhooks/events",
+  "GET /{kind}/{id}/reactions",
+  "GET /{username}/avatar",
+  "PATCH /test/{table}",
+  "POST /auth/openid/{provider}/callback",
+  "POST /filters/{id}",
+  "POST /login",
+  "POST /migration/microsoft-todo/migrate",
+  "POST /migration/ticktick/migrate",
+  "POST /migration/todoist/migrate",
+  "POST /migration/trello/migrate",
+  "POST /migration/vikunja-file/migrate",
+  "POST /notifications",
+  "POST /notifications/{id}",
+  "POST /projects/{id}",
+  "POST /projects/{id}/backgrounds/unsplash",
+  "POST /projects/{id}/webhooks/{webhookID}",
+  "POST /projects/{projectID}/teams/{teamID}",
+  "POST /projects/{projectID}/users/{userID}",
+  "POST /projects/{projectID}/views/{view}/buckets/{bucketID}",
+  "POST /projects/{project}/views/{id}",
+  "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks",
+  "POST /register",
+  "POST /shares/{share}/auth",
+  "POST /tasks/bulk",
+  "POST /tasks/{id}",
+  "POST /tasks/{id}/position",
+  "POST /tasks/{projecttask}/read",
+  "POST /tasks/{taskID}/assignees/bulk",
+  "POST /tasks/{taskID}/comments/{commentID}",
+  "POST /tasks/{taskID}/labels/bulk",
+  "POST /teams/{id}",
+  "POST /teams/{id}/members/{userID}/admin",
+  "POST /user/confirm",
+  "POST /user/deletion/cancel",
+  "POST /user/deletion/confirm",
+  "POST /user/deletion/request",
+  "POST /user/export/download",
+  "POST /user/export/request",
+  "POST /user/logout",
+  "POST /user/password",
+  "POST /user/password/reset",
+  "POST /user/password/token",
+  "POST /user/settings/avatar",
+  "POST /user/settings/email",
+  "POST /user/settings/general",
+  "POST /user/settings/totp/disable",
+  "POST /user/settings/totp/enable",
+  "POST /user/settings/totp/enroll",
+  "POST /user/token",
+  "POST /user/token/refresh",
+  "POST /{kind}/{id}/reactions/delete",
+  "PUT /filters",
+  "PUT /labels",
+  "PUT /labels/{id}",
+  "PUT /projects",
+  "PUT /projects/{id}/backgrounds/upload",
+  "PUT /projects/{id}/tasks",
+  "PUT /projects/{id}/teams",
+  "PUT /projects/{id}/users",
+  "PUT /projects/{id}/views/{view}/buckets",
+  "PUT /projects/{id}/webhooks",
+  "PUT /projects/{projectID}/duplicate",
+  "PUT /projects/{project}/shares",
+  "PUT /projects/{project}/views",
+  "PUT /subscriptions/{entity}/{entityID}",
+  "PUT /tasks/{id}/attachments",
+  "PUT /tasks/{taskID}/assignees",
+  "PUT /tasks/{taskID}/comments",
+  "PUT /tasks/{taskID}/relations",
+  "PUT /tasks/{task}/labels",
+  "PUT /teams",
+  "PUT /teams/{id}/members",
+  "PUT /tokens",
+  "PUT /user/settings/avatar/upload",
+  "PUT /user/settings/token/caldav",
+  "PUT /{kind}/{id}/reactions"
+ ],
+ "endpoint": {
+  "POST /auth/openid/{provider}/callback": [
+   "dikecualikan",
+   "Memerlukan penyedia OIDC eksternal."
+  ],
+  "GET /backgrounds/unsplash/image/{image}": [
+   "dikecualikan",
+   "Memerlukan layanan Unsplash eksternal."
+  ],
+  "GET /backgrounds/unsplash/image/{image}/thumb": [
+   "dikecualikan",
+   "Memerlukan layanan Unsplash eksternal."
+  ],
+  "GET /backgrounds/unsplash/search": [
+   "dikecualikan",
+   "Memerlukan layanan Unsplash eksternal."
+  ],
+  "PUT /filters": [
+   "dikecualikan",
+   "Filter tersimpan tidak dimodelkan."
+  ],
+  "DELETE /filters/{id}": [
+   "dikecualikan",
+   "Filter tersimpan tidak dimodelkan."
+  ],
+  "GET /filters/{id}": [
+   "dikecualikan",
+   "Filter tersimpan tidak dimodelkan."
+  ],
+  "POST /filters/{id}": [
+   "dikecualikan",
+   "Filter tersimpan tidak dimodelkan."
+  ],
+  "GET /info": [
+   "dikecualikan",
+   "Informasi tingkat server."
+  ],
+  "PUT /labels/{id}": [
+   "dikecualikan",
+   "Spec cantumkan PUT, tapi Vikunja 2.1.0 balas 405 (metode tak didukung); GET & DELETE label tetap diuji."
+  ],
+  "POST /login": [
+   "dikecualikan",
+   "Pintu masuk untuk menyiapkan akun."
+  ],
+  "GET /migration/microsoft-todo/auth": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "POST /migration/microsoft-todo/migrate": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/microsoft-todo/status": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "POST /migration/ticktick/migrate": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/ticktick/status": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/todoist/auth": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "POST /migration/todoist/migrate": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/todoist/status": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/trello/auth": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "POST /migration/trello/migrate": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/trello/status": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "POST /migration/vikunja-file/migrate": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /migration/vikunja-file/status": [
+   "dikecualikan",
+   "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+  ],
+  "GET /notifications": [
+   "dikecualikan",
+   "Notifikasi tersimpan memerlukan pemicu dan keadaan tambahan yang tidak dimodelkan."
+  ],
+  "POST /notifications": [
+   "dikecualikan",
+   "Notifikasi tersimpan memerlukan pemicu dan keadaan tambahan yang tidak dimodelkan."
+  ],
+  "POST /notifications/{id}": [
+   "dikecualikan",
+   "Notifikasi tersimpan memerlukan pemicu dan keadaan tambahan yang tidak dimodelkan."
+  ],
+  "DELETE /projects/{id}/background": [
+   "dikecualikan",
+   "Memerlukan latar yang telah dipasang melalui sumber eksternal atau unggahan."
+  ],
+  "GET /projects/{id}/background": [
+   "dikecualikan",
+   "Memerlukan latar yang telah dipasang melalui sumber eksternal atau unggahan."
+  ],
+  "POST /projects/{id}/backgrounds/unsplash": [
+   "dikecualikan",
+   "Memerlukan gambar Unsplash eksternal."
+  ],
+  "PUT /projects/{id}/backgrounds/upload": [
+   "dikecualikan",
+   "Memerlukan unggahan berkas latar."
+  ],
+  "GET /projects/{id}/projectusers": [
+   "dikecualikan",
+   "Daftar berbagi memerlukan relasi tim atau pengguna lain."
+  ],
+  "GET /projects/{id}/teams": [
+   "dikecualikan",
+   "Daftar berbagi memerlukan relasi tim atau pengguna lain."
+  ],
+  "PUT /projects/{id}/teams": [
+   "dikecualikan",
+   "Memerlukan tim atau pengguna lain untuk berbagi."
+  ],
+  "GET /projects/{id}/users": [
+   "dikecualikan",
+   "Daftar berbagi memerlukan relasi tim atau pengguna lain."
+  ],
+  "PUT /projects/{id}/users": [
+   "dikecualikan",
+   "Memerlukan tim atau pengguna lain untuk berbagi."
+  ],
+  "GET /projects/{id}/webhooks": [
+   "dikecualikan",
+   "Webhook tersimpan dan tujuan eksternalnya tidak dimodelkan."
+  ],
+  "PUT /projects/{id}/webhooks": [
+   "dikecualikan",
+   "Webhook tersimpan dan tujuan eksternalnya tidak dimodelkan."
+  ],
+  "DELETE /projects/{id}/webhooks/{webhookID}": [
+   "dikecualikan",
+   "Webhook tersimpan dan tujuan eksternalnya tidak dimodelkan."
+  ],
+  "POST /projects/{id}/webhooks/{webhookID}": [
+   "dikecualikan",
+   "Webhook tersimpan dan tujuan eksternalnya tidak dimodelkan."
+  ],
+  "DELETE /projects/{projectID}/teams/{teamID}": [
+   "dikecualikan",
+   "Memerlukan relasi tim atau pengguna lain yang sudah ada."
+  ],
+  "POST /projects/{projectID}/teams/{teamID}": [
+   "dikecualikan",
+   "Memerlukan relasi tim atau pengguna lain yang sudah ada."
+  ],
+  "DELETE /projects/{projectID}/users/{userID}": [
+   "dikecualikan",
+   "Memerlukan relasi tim atau pengguna lain yang sudah ada."
+  ],
+  "POST /projects/{projectID}/users/{userID}": [
+   "dikecualikan",
+   "Memerlukan relasi tim atau pengguna lain yang sudah ada."
+  ],
+  "GET /projects/{project}/shares": [
+   "dikecualikan",
+   "Berbagi proyek dibaca via hash, bukan id numerik; setup bermakna butuh pihak berbagi. Diuji terpisah."
+  ],
+  "PUT /projects/{project}/shares": [
+   "dikecualikan",
+   "Berbagi proyek dibaca via hash, bukan id numerik; setup bermakna butuh pihak berbagi. Diuji terpisah."
+  ],
+  "DELETE /projects/{project}/shares/{share}": [
+   "dikecualikan",
+   "Berbagi proyek dibaca via hash, bukan id numerik; setup bermakna butuh pihak berbagi. Diuji terpisah."
+  ],
+  "GET /projects/{project}/shares/{share}": [
+   "dikecualikan",
+   "Berbagi proyek dibaca via hash, bukan id numerik; setup bermakna butuh pihak berbagi. Diuji terpisah."
+  ],
+  "POST /register": [
+   "dikecualikan",
+   "Pintu masuk untuk menyiapkan akun."
+  ],
+  "GET /routes": [
+   "dikecualikan",
+   "Daftar rute tingkat server."
+  ],
+  "POST /shares/{share}/auth": [
+   "dikecualikan",
+   "Autentikasi tautan berbagi bukan aksi atas data pemilik yang sudah diautentikasi."
+  ],
+  "DELETE /subscriptions/{entity}/{entityID}": [
+   "dikecualikan",
+   "Langganan tersimpan dan jenis entitasnya tidak dimodelkan."
+  ],
+  "PUT /subscriptions/{entity}/{entityID}": [
+   "dikecualikan",
+   "Langganan tersimpan dan jenis entitasnya tidak dimodelkan."
+  ],
+  "GET /tasks/{id}/attachments": [
+   "dikecualikan",
+   "Lampiran memerlukan unggahan berkas yang tidak dimodelkan."
+  ],
+  "PUT /tasks/{id}/attachments": [
+   "dikecualikan",
+   "Lampiran memerlukan unggahan berkas yang tidak dimodelkan."
+  ],
+  "DELETE /tasks/{id}/attachments/{attachmentID}": [
+   "dikecualikan",
+   "Lampiran memerlukan unggahan berkas yang tidak dimodelkan."
+  ],
+  "GET /tasks/{id}/attachments/{attachmentID}": [
+   "dikecualikan",
+   "Lampiran memerlukan unggahan berkas yang tidak dimodelkan."
+  ],
+  "GET /tasks/{taskID}/assignees": [
+   "dikecualikan",
+   "Penugasan memerlukan relasi pengguna yang tidak dimodelkan."
+  ],
+  "PUT /tasks/{taskID}/assignees": [
+   "dikecualikan",
+   "Penugasan memerlukan relasi pengguna yang tidak dimodelkan."
+  ],
+  "POST /tasks/{taskID}/assignees/bulk": [
+   "dikecualikan",
+   "Penugasan memerlukan relasi pengguna yang tidak dimodelkan."
+  ],
+  "DELETE /tasks/{taskID}/assignees/{userID}": [
+   "dikecualikan",
+   "Penugasan memerlukan relasi pengguna yang tidak dimodelkan."
+  ],
+  "POST /tasks/{taskID}/labels/bulk": [
+   "dikecualikan",
+   "Pemasangan label massal butuh label termiliki lewat alur bulk; diuji terpisah."
+  ],
+  "PUT /tasks/{taskID}/relations": [
+   "dikecualikan",
+   "Relasi butuh dua tugas / proyek dibagikan sebagian (GHSA-8cmm); diuji terpisah."
+  ],
+  "DELETE /tasks/{taskID}/relations/{relationKind}/{otherTaskID}": [
+   "dikecualikan",
+   "Ruas id tugas lain mengikuti jenis relasi dinamis dan tidak dapat dipetakan oleh aturan segmen."
+  ],
+  "PUT /tasks/{task}/labels": [
+   "dikecualikan",
+   "Pemasangan label ke tugas = operasi relasi, bukan akses objek; kebocoran objek label sudah ditangkap GET /labels/{id}. Juga bentrok dgn langkah setup `sesudah`."
+  ],
+  "GET /teams": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "PUT /teams": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "DELETE /teams/{id}": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "GET /teams/{id}": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "POST /teams/{id}": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "PUT /teams/{id}/members": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "POST /teams/{id}/members/{userID}/admin": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "DELETE /teams/{id}/members/{username}": [
+   "dikecualikan",
+   "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+  ],
+  "PATCH /test/{table}": [
+   "dikecualikan",
+   "Endpoint uji tingkat server, bukan data per-pemilik."
+  ],
+  "GET /tokens": [
+   "dikecualikan",
+   "Token tersimpan tidak dimodelkan."
+  ],
+  "PUT /tokens": [
+   "dikecualikan",
+   "Token tersimpan tidak dimodelkan."
+  ],
+  "DELETE /tokens/{tokenID}": [
+   "dikecualikan",
+   "Token tersimpan tidak dimodelkan."
+  ],
+  "GET /user": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/confirm": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/deletion/cancel": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/deletion/confirm": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/deletion/request": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /user/export": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/export/download": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/export/request": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/logout": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/password": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/password/reset": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/password/token": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /user/settings/avatar": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/settings/avatar": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "PUT /user/settings/avatar/upload": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/settings/email": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/settings/general": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /user/settings/token/caldav": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "PUT /user/settings/token/caldav": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "DELETE /user/settings/token/caldav/{id}": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /user/settings/totp": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/settings/totp/disable": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/settings/totp/enable": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/settings/totp/enroll": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /user/settings/totp/qrcode": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /user/timezones": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/token": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "POST /user/token/refresh": [
+   "dikecualikan",
+   "Endpoint akun sendiri."
+  ],
+  "GET /users": [
+   "dikecualikan",
+   "Pencarian pengguna."
+  ],
+  "GET /webhooks/events": [
+   "dikecualikan",
+   "Daftar statis jenis peristiwa webhook."
+  ],
+  "GET /{kind}/{id}/reactions": [
+   "dikecualikan",
+   "Jenis entitas reaksi dinamis tidak dapat dipetakan dengan aturan segmen yang tersedia."
+  ],
+  "PUT /{kind}/{id}/reactions": [
+   "dikecualikan",
+   "Jenis entitas reaksi dinamis tidak dapat dipetakan dengan aturan segmen yang tersedia."
+  ],
+  "POST /{kind}/{id}/reactions/delete": [
+   "dikecualikan",
+   "Jenis entitas reaksi dinamis tidak dapat dipetakan dengan aturan segmen yang tersedia."
+  ],
+  "GET /{username}/avatar": [
+   "dikecualikan",
+   "Avatar pengguna berdasarkan nama bukan objek privat yang dimodelkan."
+  ],
+  "GET /labels": [
+   "teruji",
+   ""
+  ],
+  "PUT /labels": [
+   "teruji",
+   ""
+  ],
+  "DELETE /labels/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /labels/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /projects": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects": [
+   "teruji",
+   ""
+  ],
+  "DELETE /projects/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /projects/{id}": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects/{id}/tasks": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{id}/views/{view}/buckets": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects/{id}/views/{view}/buckets": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{id}/views/{view}/tasks": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects/{projectID}/duplicate": [
+   "teruji",
+   ""
+  ],
+  "DELETE /projects/{projectID}/views/{view}/buckets/{bucketID}": [
+   "teruji",
+   ""
+  ],
+  "POST /projects/{projectID}/views/{view}/buckets/{bucketID}": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{project}/views": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects/{project}/views": [
+   "teruji",
+   ""
+  ],
+  "DELETE /projects/{project}/views/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{project}/views/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /projects/{project}/views/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/bulk": [
+   "teruji",
+   ""
+  ],
+  "DELETE /tasks/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/{id}/position": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/{projecttask}/read": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{taskID}/comments": [
+   "teruji",
+   ""
+  ],
+  "PUT /tasks/{taskID}/comments": [
+   "teruji",
+   ""
+  ],
+  "DELETE /tasks/{taskID}/comments/{commentID}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{taskID}/comments/{commentID}": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/{taskID}/comments/{commentID}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{task}/labels": [
+   "teruji",
+   ""
+  ],
+  "DELETE /tasks/{task}/labels/{label}": [
+   "teruji",
+   ""
+  ]
+ }
+}

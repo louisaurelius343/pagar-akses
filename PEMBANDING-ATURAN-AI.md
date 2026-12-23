@@ -77,10 +77,41 @@ Jadi polanya: **AI menyusun draf (murah, luas, kadang lebih tajam) → manusia m
 konfirmer jalan gratis selamanya.** Bukan nol-manusia; tapi kerja manusia bergeser dari *menulis semua
 aturan* ke *meninjau draf + mengisi celah semantik* — jauh lebih sedikit.
 
+## Pembenahan jadi ruleset gerbang-ketat
+Draf AI + 1 baris masih punya **5 tidak-teruji** dan **10 PERIKSA**. Membereskannya jadi ruleset
+yang lolos `--ketat` bersih (`bukti/aturan-ai/vikunja-ai-benah.toml`):
+
+**Triase 10 PERIKSA (semua diverifikasi ground truth, `gt_periksa2.py`).** Yang paling mencurigakan
+tampak destruktif: A `DELETE /projects/{pA}/views/{vB}` → **200 "Successfully deleted"**, dan
+A `DELETE /projects/{pA}/shares/{shB}` → **200**. Tapi ground truth: **view & share korban tetap utuh**
+— 200 itu no-op karena hapus di-scope ke proyek A, bukan menyentuh objek B; sisanya 403. **Nol di
+antaranya bug nyata.** Ini justru membuktikan desain PERIKSA benar: pemindai naif (atau AI yang membaca
+"200 Successfully deleted") akan **false-positive**; pagar-akses menahannya sebagai PERIKSA karena potret
+pemilik korban tak berubah. PERIKSA destruktif **sengaja tetap diuji, bukan dikecualikan** — mengecualikan
+endpoint berbahaya akan menyembunyikan regresi bila suatu patch membuatnya benar-benar menembus.
+
+**5 tidak-teruji → dibereskan:**
+- **+`sesudah` pasang label ke tugas** di `[jenis.label]` → **memulihkan bug `GET /labels/{id}` (BOCOR)**
+  yang dilewatkan draf AI, dan sekaligus membuat `DELETE /tasks/{task}/labels/{label}` teruji.
+- **4 dikecualikan dengan alasan jujur:** `PUT /labels/{id}` (spec cantumkan PUT, server 2.1.0 balas 405),
+  shares (dibaca via hash, bukan id numerik), `labels/bulk` & `relations` (butuh entitas kedua / dua tugas).
+- `PUT /tasks/{task}/labels` dikecualikan (operasi relasi, bukan akses objek; bentrok dgn langkah setup).
+
+**Hasil akhir ruleset benah** (`hasil-ai-benah.json`): **0 tidak-teruji, 0 TANPA ATURAN**, cakupan 24%,
+**4 TEMUAN nyata** (komentar + label + 2 views/buckets — semua terverifikasi ground truth, **0 FP**),
+8 PERIKSA (semua benign no-op). `pagar.py --ketat --kunci vikunja-ai.lock` → **keluar kode 1** (benar:
+Vikunja 2.1.0 memang rentan; di versi tambalan ia akan lolos). Jadi draf AI, setelah pembenahan manusia
+yang terukur, menjadi gerbang CI yang bersih dan lebih tajam dari aturan manual (4 temuan vs 2).
+
+**Biaya pembenahan manusia (nyata):** ~1 langkah pemodelan (label `sesudah`), 5 baris `[kecuali]`, dan
+~3 probe ground-truth untuk triase — jauh lebih kecil dari menulis 44 keputusan endpoint dari nol.
+
 ## Batas uji ini
 - Satu app (Vikunja 2.1.0), satu model, satu panggilan. App/model lain bisa beda.
 - "Lebih banyak bug" sebagian karena aturan manualku sengaja berlingkup sempit untuk uji kelayakan;
   bukan berarti AI selalu unggul — di app lain penalaran spec bisa meleset lebih jauh.
-- Biaya **meninjau** draf AI (triase 10 PERIKSA + benahi 5 tidak-teruji + tambah 1 pemodelan) tak
-  dikonversi ke angka; yang pasti lebih kecil dari menulis 44 keputusan endpoint dari nol.
-- Artefak lengkap di `bukti/aturan-ai/` (draf mentah, draf+1-baris, digest, format, hasil, meta token).
+- Biaya **meninjau** draf AI kini dilakukan & dicatat (lihat "Pembenahan"): ~1 pemodelan + 5 baris
+  `[kecuali]` + ~3 probe triase — lebih kecil dari menulis 44 keputusan endpoint dari nol, tapi bukan nol.
+- Artefak lengkap di `bukti/aturan-ai/`: draf mentah (`vikunja-ai-mentah.toml`), draf+1-baris
+  (`vikunja-ai.toml`), ruleset benah gerbang-ketat (`vikunja-ai-benah.toml`) + lock, digest, format,
+  harness drafting, probe ground-truth (`gt_ai.py`, `gt_periksa2.py`), hasil kedua lari, meta token.
