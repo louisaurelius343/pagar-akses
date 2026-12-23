@@ -1,0 +1,51 @@
+# Aturan Gitea untuk pagar-akses. Ditulis dari BENTUK API (swagger /swagger.v1.json), bukan dari
+# advisory/celah Gitea (uji buta): celah Gitea tidak dibaca sampai temuan dikunci.
+# Lingkup: dapatkah pengguna lain membaca repo PRIVAT & isu di dalamnya milik orang lain (IDOR klasik).
+
+[aplikasi]
+awalan = "/api/v1"
+
+[akun]
+# Gitea tak punya daftar lewat API publik -> akun dibuat di luar (CLI, lihat gitea.py) lalu dipakai
+# dengan Basic auth. Kredensial A & B (keduanya non-admin) ada di sini agar peluncur & penguji sepakat.
+auth = "Basic {basic}"
+[[akun.pengguna]]
+username = "pauser"
+password = "Lab-pa-123456"
+[[akun.pengguna]]
+username = "pbuser"
+password = "Lab-pb-123456"
+
+# Gitea memakai sumber ber-owner: /repos/{owner}/{repo}. Satukan jadi satu slot {repo}="owner/nama".
+[[gabung]]
+dari = "/repos/{owner}/{repo}"
+ke = "/repos/{repo}"
+
+[segmen]
+repos = "repo"
+issues = "issue"
+comments = "comment"
+
+[jenis.repo]
+buat = "POST /user/repos"
+isi = { name = "{acak}", description = "{tanda}", private = true, auto_init = false }
+id = "full_name"      # "pbuser/r1a2b3" -> dipasang utuh ke {repo}; nama unik agar tak bentrok 409
+
+[jenis.issue]
+buat = "POST /repos/{repo}/issues"
+isi = { title = "{tanda}", body = "{tanda}" }
+id = "number"         # nomor isu per-repo (1, 2, ...)
+
+[jenis.comment]
+buat = "POST /repos/{repo}/issues/{issue}/comments"
+isi = { body = "{tanda}" }
+id = "id"             # id komentar GLOBAL (bukan per-repo) -> inti uji CWE-639
+
+# Body untuk endpoint tulis yang diuji
+[isi]
+"PATCH /repos/{repo}/issues/comments/{id}" = { body = "{tanda}" }
+
+# Lingkup: baca repo/isu privat + endpoint komentar "by id global" (GET/PATCH/DELETE).
+# Endpoint komentar global menerima {id} komentar tanpa indeks isu -> uji apakah induk {repo} dicek.
+[kecuali]
+"(?!(GET /repos/\\{repo\\}(/issues(/\\{index\\})?)?|(GET|PATCH|DELETE) /repos/\\{repo\\}/issues/comments/\\{id\\})$).*" = "di luar lingkup: baca repo/isu privat + komentar via id global"

@@ -1,0 +1,14 @@
+# Binary & arsip pihak ketiga (unduh sendiri ke target*/; jangan di-commit)
+*.exe
+*.zip
+*.sha256
+**/bin/
+
+# Sisa ekstraksi rilis pihak ketiga (spec openapi.json tetap disimpan)
+target/v*/LICENSE
+target/v*/config.yml.sample
+
+# Sampah umum
+__pycache__/
+*.pyc
+.DS_Store

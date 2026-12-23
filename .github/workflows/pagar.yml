@@ -1,0 +1,51 @@
+name: pagar-akses
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  # Uji regresi penguji: aplikasi mini dengan celah tertanam harus berbunyi,
+  # versi aman harus diam. Murni pustaka standar Python (butuh >= 3.11 untuk tomllib).
+  uji:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Jalankan uji penguji
+        run: python -m unittest discover -s uji -v
+
+  # ----------------------------------------------------------------------------
+  # Templat gerbang akses untuk APP SENDIRI. Jadikan langkah di pipeline app-mu:
+  # nyalakan app (localhost, data palsu), lalu jalankan pagar.py. Build GAGAL
+  # (keluar kode 1) bila ada akses tembus ATAU endpoint baru tanpa aturan
+  # (TANPA ATURAN) -> tiap endpoint baru wajib punya keputusan akses tertulis.
+  #
+  # gerbang:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-python@v5
+  #       with:
+  #         python-version: "3.12"
+  #     - name: Nyalakan app (contoh)
+  #       run: |
+  #         ./scripts/jalankan-dev.sh &          # app-mu di 127.0.0.1:PORT, DB sementara
+  #         npx wait-on http://127.0.0.1:PORT/healthz
+  #     - name: Ambil spesifikasi API
+  #       run: curl -fsS http://127.0.0.1:PORT/openapi.json -o openapi.json
+  #     - name: Gerbang akses (gagal bila bocor / endpoint tanpa aturan)
+  #       run: |
+  #         python pagar.py \
+  #           --basis http://127.0.0.1:PORT \
+  #           --spec openapi.json \
+  #           --aturan aturan/app.toml \
+  #           --json hasil.json
+  #     - uses: actions/upload-artifact@v4
+  #       if: always()
+  #       with:
+  #         name: hasil-pagar
+  #         path: hasil.json
+  # ----------------------------------------------------------------------------

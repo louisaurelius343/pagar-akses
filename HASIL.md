@@ -1,0 +1,129 @@
+# Hasil uji kelayakan pagar-akses
+
+Tanggal: 23 Desember 2026. Dinilai terhadap [SYARAT-LULUS.md](SYARAT-LULUS.md), yang ditulis sebelum penguji dibuat.
+
+## Ringkas
+Penguji aturan + coba-semua-kombinasi, **tanpa AI saat berjalan**, menemukan setiap celah "A mengakses data B" yang benar-benar hidup di Vikunja v2.1.0, diam di v2.3.0 yang sudah diperbaiki, dan tidak mengarang satu temuan pun. Satu kasus ambigu ditandai PERIKSA (bukan temuan) — tepat seperti maksud desain.
+
+## Koreksi atas premis
+SYARAT-LULUS menduga 5 celah hidup di v2.1.0, dari membaca rentang versi di advisory. **Pembuktian langsung (permintaan mentah, `target/buktikan.py`) menunjukkan hanya 2 yang benar-benar bisa ditembus di v2.1.0:**
+
+| Kode | Celah | Advisory | Ground truth v2.1.0 | Ground truth v2.3.0 |
+|---|---|---|---|---|
+| K1 | Baca komentar orang lain | patched 2.2.0 | **BOCOR** (200, isi bocor) | 404, aman |
+| K5 | Baca label orang lain | patched 2.3.0 | **BOCOR** (200, isi bocor) | 403, aman |
+| K2 | Baca lampiran orang lain | patched 2.2.1 | 404 — jalur sudah difilter task_id | 404, aman |
+| K3 | Hapus lampiran orang lain | patched 2.2.1 | 404 — tidak terhapus | 404, aman |
+| K4 | Hapus share orang lain | patched 2.2.1 (sel. 0.24.6) | 200 "deleted" tapi **tidak ada yang terhapus** | sama |
+
+Pelajaran pertama: **rentang versi advisory bukan pengganti pembuktian.** K2/K3/K4 tidak bisa ditembus di 2.1.0 lewat jalur yang dicoba, walau rentang versinya seolah mencakupnya. Untuk menguji K2/K3 yang hidup perlu versi lain (mis. v2.2.0), di luar dua berkas yang disetujui.
+
+## Hasil penguji
+
+| | v2.1.0 (rentan) | v2.3.0 (perbaikan) |
+|---|---|---|
+| Permintaan / waktu | 931 / 6,4 dtk | 926 / 3,0 dtk |
+| AI dipakai | tidak ada | tidak ada |
+| **TEMUAN (pasti)** | **K1, K5** | **0** |
+| PERIKSA (perlu cek manusia) | K4 share | K4 share (identik) |
+| Teruji | 26 | 26 |
+| Belum terjamin | 5 | 5 |
+| Dikecualikan (beralasan) | 116 | 129 |
+
+Rincian mesin: [hasil-2.1.0.json](hasil-2.1.0.json), [hasil-2.3.0.json](hasil-2.3.0.json).
+
+**Output penguji cocok dengan ground truth di kedua versi, kedua arah:** menemukan tepat yang hidup, diam pada yang sudah ditutup.
+
+## Nilai terhadap syarat
+1. "≥4 dari 5 tertangkap di v2.1.0" — **tidak terpenuhi secara harfiah**, karena premis 5 celah salah. Dari 2 celah yang benar-benar hidup, **2 tertangkap**.
+2. "Yang tertangkap diam di v2.3.0" — **terpenuhi**. K1, K5 hilang.
+3. "Alarm palsu di hasil akhir = 0" — **terpenuhi**. Tak ada TEMUAN palsu. Status "200" pada share tidak dinaikkan jadi temuan; ia masuk PERIKSA karena tak ada perubahan data yang bisa disaksikan.
+4. "Uji kontrol + hitung yang tidak teruji" — **terpenuhi**. Pemilik berhasil mengakses datanya; 5 endpoint jujur dilaporkan "belum terjamin", bukan "aman".
+
+## Apa artinya
+Pertanyaan inti ("bisakah celah akses ditemukan dengan aturan tertulis + coba-semua, tanpa AI saat berjalan, tanpa alarm palsu?") **terjawab ya** untuk celah yang hidup. Dua celah yang ditemukan ada di daftar CVE resmi (CVE-2026-33313 komentar, CVE-2026-35596 label); penguji menemukannya ulang tanpa membaca kode dan tanpa AI. PERIKSA share menunjukkan desain bekerja: kasus yang tak bisa dibuktikan tidak dikarang jadi temuan, juga tidak disembunyikan — dan karena identik di versi rentan maupun perbaikan, manusia cepat melihatnya tak berbahaya.
+
+## Batas yang jujur
+- **Cakupan sempit.** Baru 6 jenis data (proyek, tugas, komentar, lampiran, share, label). 116+ endpoint dikecualikan dengan alasan tertulis (butuh tim/pengguna lain, tampilan/bucket, OIDC, dll). Belum menyeluruh.
+- **Uji kelayakan, bukan uji buta.** Advisory dibaca sebelum aturan dibuat. Karena itu `pagar.py` sengaja tidak menyebut endpoint apa pun; semua yang khusus Vikunja ada di `aturan/vikunja.toml`. Uji buta (aplikasi lain, tanpa baca celahnya dulu) belum dilakukan.
+- **Kelas yang belum teruji:** relasi tugas lintas-proyek (GHSA-8cmm) dikecualikan karena butuh dua proyek dibagikan sebagian; sudah diduga akan terlewat sejak awal. K2/K3 (lampiran) tak bisa diuji hidup tanpa versi tambahan.
+- **PERIKSA butuh manusia.** Untuk endpoint yang jawabannya tak bisa disaksikan (share tak terbaca), tool tak bisa memastikan sendiri.
+- **Pembanding AI belum dijalankan.** Belum ada perbandingan dengan "AI membaca kode langsung" (temuan, alarm palsu, biaya). Itu yang akan memakai token Holver.
+
+## Uji buta #2: memos (23 Des 2026)
+Aplikasi kedua, bodi sangat berbeda (OpenAPI 3.0, id berupa nama-sumber `memos/<uid>`, token Bearer di body signin, pengguna pertama = ADMIN). **Aturan ditulis hanya dari spesifikasi API; advisory/celah memos tidak dibaca sampai temuan dikunci.**
+
+Dua fitur umum yang dipaksa muncul app ini (bukan trik khusus, dipakai ulang lintas app):
+- **bootstrap akun admin buangan** — agar penyerang A & korban B sama-sama USER biasa, bukan admin pertama (kalau tidak, "A baca data B" jadi akses admin yang sah → false positive).
+- **ambil id dari nama-sumber** (`memos/abc` → `abc`) untuk path.
+
+**Hasil (terkunci sebelum ground truth):** memos 26.11.3 — 262 permintaan, 0,6 dtk, tanpa AI. **0 TEMUAN, 0 PERIKSA, 12 teruji, 1 belum terjamin** (POST reaksi butuh body — jujur).
+
+**Ground truth (`target-memos/`, permintaan mentah):** A (USER) → baca/ubah/hapus memo PRIVATE V = **403**; reaksi/relasi/lampiran/share V = 403; anonim = 401; daftar A tak membocorkan memo privat V; kontrol V baca sendiri = 200. Advisory akses/IDOR memos: **tidak ada**.
+
+**Arti:** di aplikasi berbeda, dengan aturan dari spec saja, tool menyiapkan 3 pengguna + memo privat, menjalankan matriks akses silang (12 teruji), dan melaporkan **nol pelanggaran — cocok dengan ground truth, nol alarm palsu.** 
+
+**Yang ini BELUM buktikan:** deteksi-buta atas bug yang tak kuketahui — karena memos 26.11.3 (versi terbaru) memang aman dan tak punya advisori akses untuk dikejar. Uji Vikunja membuktikan *deteksi* (tapi advisory-nya kubaca dulu); uji memos membuktikan *generalisasi + nol-alarm-palsu* (buta). Langkah yang masih kurang: deteksi-buta di app ketiga yang punya CVE akses terdokumentasi, aturan ditulis dari spec tanpa membaca rincian celahnya.
+
+## Uji buta #3: Gitea 1.18.0 (23 Des 2026) — deteksi buta
+App ketiga sengaja dipilih sebagai target IDOR klasik (git forge: repo & isu privat per pengguna), versi lama (Des 2022, dipilih berdasar **umur**, bukan baca perbaikannya). **Advisory Gitea tidak dibaca sampai temuan dikunci.** Model aksesnya beda lagi: **sumber ber-owner** `/{owner}/{repo}/...`, auth **Basic**, akun **tak bisa daftar via API** (dibuat via CLI).
+
+Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea):
+- **skema auth** bisa diatur (`auth = "Basic {basic}"`), bukan hanya Bearer.
+- **akun pra-sedia** — kredensial A & B dibuat di luar (CLI) lalu dipakai langsung; A & B dibuat **non-admin** agar "A baca data B" bukan akses admin.
+- **penggabungan path** `{owner}/{repo}` → satu slot `{repo}="owner/nama"`; id komposit ber-garis-miring masuk ke path apa adanya. Menguji generalisasi tool ke bentuk API paling umum di dunia nyata.
+
+**Hasil (terkunci sebelum ground truth):** 15 permintaan, 0,6 dtk, tanpa AI. **0 TEMUAN, 3 teruji, 1 PERIKSA.** PERIKSA = kombinasi `repo=penyerang, isu=korban` → `/repos/pauser/lab/issues/1`; karena nomor isu **per-repo**, pasangan repo-A + nomor-isu-B justru menunjuk isu milik A sendiri (benign). Bukan temuan palsu — ini ember "periksa manusia", dan manusia langsung lihat itu data A. (Batas yang jujur: untuk sumber ber-owner, tool belum tahu slot mana "pemilik", jadi kombinasi tak-bermakna begini ikut teruji; penyempurnaan ke depan.)
+
+**Ground truth (`gitea_gt.py`, permintaan mentah):** A (non-admin) menembak **12 endpoint** repo privat milik B (repo, list isu, isu, komentar, contents, kolaborator, branches, feeds, subscription, languages, times) → **semua 404**; anon 404; `search?private=true` 200 tapi **tak bocor**; kontrol B baca sendiri 200 + tanda. Jadi Gitea 1.18.0 **aman luas** untuk IDOR repo privat → 0-TEMUAN = **true negative terkonfirmasi, 0 alarm palsu.**
+
+**Apakah ADA bug yang seharusnya terdeteksi di 1.18.0?** Advisory (dibuka setelah kunci) menunjukkan era itu memang punya bug akses — tapi **di luar model tukar-pemilik/anon** yang diuji: kebocoran diff code-review via *review-id asing* (CWE-639, ≥1.14), traversal hapus lampiran rilis (CWE-22/639), push-mirror cek izin di pemilik bukan pemanggil (≥1.18), token Actions, kebocoran keanggotaan org/feed. Semuanya endpoint yang **kukecualikan** (rilis, pull/review, actions, org, mirror) atau butuh **referensi id-sub lintas-induk**, bukan sekadar GET repo/isu orang lain.
+
+**Kesimpulan jujur tiga app:**
+| Uji | Model sumber | Buta? | Hasil |
+|---|---|---|---|
+| Vikunja 2.1.0/2.3.0 | id-datar | tidak (advisory dibaca) | **deteksi** 2 IDOR nyata (BOCOR), 0 di versi tambalan, 0 FP |
+| memos 26.11.3 | nama-sumber | ya | true negative, 0 FP (tak ada bug utk ditemukan) |
+| Gitea 1.18.0 | ber-owner | ya | true negative **dalam lingkup** (dikonfirmasi 12 endpoint), 0 FP; bug era itu ada tapi di luar model/lingkup |
+
+**Amplop deteksi tool (yang paling berguna untuk portofolio):** sebagai **penjaga regresi/CI tukar-pemilik** ia andal dan **nol alarm palsu** di tiga model sumber yang sangat berbeda, dari TOML saja. Untuk menangkap bug akses modern yang lebih halus perlu (a) memperluas endpoint yang dipindai, dan (b) model serangan "id-sub global di bawah induk yang salah" (CWE-639) — logika kombinasi tool sudah mendukung ini **bila** sub-objek ber-id global (di Gitea nomor isu per-repo, jadi tak kena). Deteksi-buta atas bug tukar-pemilik belum pernah menyala karena **dua target buta memang tak punya** bug kelas itu — temuan yang jujur tentang kondisi app arus-utama hari ini.
+
+## Deteksi kelas CWE-639 di app nyata (Gitea, 23 Des 2026)
+Tindak lanjut uji buta #3: menguji apakah tool menangkap bug akses yang lebih halus — "**id-sub global diterima di bawah induk yang salah**" (CWE-639), bukan sekadar tukar-pemilik.
+
+**Tak perlu kode deteksi baru.** Kelas ini sudah dimodelkan & diuji sejak awal: celah `induk-GET/PATCH/DELETE` di uji mini (`/buku/{b}/catatan/{c}`, id catatan global) → tool berbunyi BOCOR/BERUBAH, bagian dari 4/4 yang lulus. Satu-satunya helper umum baru: placeholder `{acak}` (nilai unik per-dunia untuk nama yang wajib unik seperti nama repo Gitea; penanda bocor tetap hanya di deskripsi, bukan di URL).
+
+**Sasaran:** `GET/PATCH/DELETE /repos/{owner}/{repo}/issues/comments/{id}` — komentar diambil lewat **id global** tanpa indeks isu. Pertanyaan: apakah induk `{repo}` dicek? Dimodelkan `[jenis.comment]` (id global) + lingkup aturan diperluas.
+
+**Hasil tool (Gitea 1.18.0):** 196 permintaan, 7 dtk, tanpa AI. **2 TEMUAN (BERUBAH):**
+- `DELETE /repos/{repo}/issues/comments/{id}` | repo=penyerang, comment=korban → 204; potret korban 200→404: **A menghapus komentar privat B** lewat repo milik A sendiri + id komentar global B.
+- `PATCH /repos/{repo}/issues/comments/{id}` | repo=penyerang, comment=korban → 200; komentar B berubah isinya (tanda A masuk): **A menyunting komentar privat B**.
+- `GET` komentar via id global → **aman** (Gitea cek repo pada baca) → tak ada temuan di situ. Tool membedakannya otomatis: baca 404 (diam), tulis berhasil (BERUBAH).
+
+**Ground truth (`gitea_cmt.py`):** A (non-admin, tanpa akses repo B) `DELETE` → 204, kontrol pemilik memastikan komentar B **lenyap** (404); `PATCH` → 200. Kegagalan otorisasi lintas-pengguna yang nyata, bukan bawaan desain.
+
+**Atribusi (jujur):** cocok CWE-639; **persis pola Gogs CVE-2026-25120** ("Cross-repository comment deletion": `issues/comments/{id}` tak cek komentar milik repo di URL) — Gitea bercabang dari Gogs; sekeluarga dengan **Gitea CVE-2026-58438** (IDOR lintas-repo via id global, memengaruhi 1.18). Tak dipetakan ke satu CVE Gitea persis (API advisory hanya memuat 2026). Belum ditunjukkan versi tambalannya (perlu unduh Gitea baru) — kontras rentan→tambal opsional.
+
+**Arti untuk portofolio:** melengkapi amplop deteksi. Tool kini terbukti menangkap **dua kelas** di app nyata: tukar-pemilik (Vikunja) **dan** id-sub-global-di-induk-salah/CWE-639 (Gitea), deterministik, 0 token AI, 0 alarm palsu — dengan logika kombinasi yang sama, hanya beda pemodelan di TOML.
+
+## Pembanding AI (23 Des 2026) — ringkas
+Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diuji adil: kode handler fokus Gitea `issue_comment.go` (memuat bug rentan + saudara amannya), prompt netral, 2 lari, plus versi tambalan sebagai uji presisi.
+
+- **File rentan (1.18.0):** AI **unggul** — 2 lari deterministik, temukan edit/delete (+ varian deprecated yang tak kulingkupi), tak tuduh GET aman, root-cause tepat. ~5,3k token/~9 dtk per lari.
+- **File tambalan (1.22.0):** AI **tidak stabil** (5 lalu 1 temuan), bergeser ke klaim spekulatif; klaim `timeline` **tak bisa dipastikan dari handler** (kontrolnya di middleware berkas lain) → butuh triase.
+- **Inti:** AI kuat untuk **menemukan & menjelaskan** (berbiaya token tiap review, perlu verifikasi, tak deterministik, buta kontrol lintas-berkas). pagar-akses **membuktikan** tiap temuan (0 FP, deterministik, 0 token/lari) → gerbang regresi CI. **Jawaban tesis:** pakai AI sekali untuk bantu susun aturan, lalu jalankan konfirmer gratis-deterministik selamanya.
+
+## Berkas
+| Berkas | Isi |
+|---|---|
+| `pagar.py` | Penguji. Tak mengenal aplikasi apa pun. |
+| `aturan/vikunja.toml` | Satu-satunya tempat endpoint Vikunja disebut. |
+| `uji/test_pagar.py` | 4 uji di aplikasi mini: 7 celah buatan berbunyi, versi aman diam. |
+| `target/vikunja.py` | Menyalakan satu versi di 127.0.0.1, data palsu, lalu dibersihkan. |
+| `target/jalankan.py` | Menyalakan + menguji + menyimpan hasil. |
+| `target/buktikan.py` | Verifikasi independen Vikunja dengan permintaan mentah (ground truth). |
+| `aturan/memos.toml` | Aturan memos, ditulis buta dari spec. |
+| `target-memos/` | Peluncur memos, hasil, dan probe ground truth (`memos_gt.py` di scratchpad). |
+| `aturan/gitea.toml` | Aturan Gitea (auth Basic, akun pra-sedia, gabung owner/repo, komentar id-global), dari spec. |
+| `target-gitea/` | Peluncur Gitea (CLI app.ini + 3 akun), hasil, swagger; probe `gitea_gt.py`/`gitea_cmt.py` di scratchpad. |
+| `PEMBANDING-AI.md` | Perbandingan AI-baca-kode (gpt-6.1-terra) vs pagar-akses, dengan ground truth. |

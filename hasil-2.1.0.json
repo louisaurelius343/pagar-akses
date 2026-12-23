@@ -1,0 +1,632 @@
+{
+ "ringkas": {
+  "dikecualikan": 116,
+  "teruji": 26,
+  "tidak teruji": 5
+ },
+ "permintaan": 931,
+ "detik": 6.4,
+ "temuan": [
+  {
+   "operasi": "GET /labels/{id}",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "label=korban"
+   ]
+  },
+  {
+   "operasi": "GET /tasks/{taskID}/comments/{commentID}",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "task=penyerang",
+    "comment=korban"
+   ]
+  }
+ ],
+ "periksa": [
+  {
+   "operasi": "DELETE /projects/{project}/shares/{share}",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"message\":\"Successfully deleted.\"}\\n'",
+   "data": [
+    "project=penyerang",
+    "share=korban"
+   ]
+  }
+ ],
+ "endpoint": {
+  "POST /auth/openid/{provider}/callback": [
+   "dikecualikan",
+   "alur OIDC/berbagi, butuh penyedia luar"
+  ],
+  "GET /backgrounds/unsplash/image/{image}": [
+   "dikecualikan",
+   "butuh Unsplash / unggahan latar"
+  ],
+  "GET /backgrounds/unsplash/image/{image}/thumb": [
+   "dikecualikan",
+   "butuh Unsplash / unggahan latar"
+  ],
+  "GET /backgrounds/unsplash/search": [
+   "dikecualikan",
+   "butuh Unsplash / unggahan latar"
+  ],
+  "PUT /filters": [
+   "dikecualikan",
+   "butuh tipe filter tersimpan"
+  ],
+  "DELETE /filters/{id}": [
+   "dikecualikan",
+   "butuh tipe filter tersimpan"
+  ],
+  "GET /filters/{id}": [
+   "dikecualikan",
+   "butuh tipe filter tersimpan"
+  ],
+  "POST /filters/{id}": [
+   "dikecualikan",
+   "butuh tipe filter tersimpan"
+  ],
+  "GET /info": [
+   "dikecualikan",
+   "tingkat server, bukan data per-pemilik"
+  ],
+  "POST /login": [
+   "dikecualikan",
+   "tingkat server, bukan data per-pemilik"
+  ],
+  "GET /migration/microsoft-todo/auth": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "POST /migration/microsoft-todo/migrate": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/microsoft-todo/status": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "POST /migration/ticktick/migrate": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/ticktick/status": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/todoist/auth": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "POST /migration/todoist/migrate": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/todoist/status": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/trello/auth": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "POST /migration/trello/migrate": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/trello/status": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "POST /migration/vikunja-file/migrate": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /migration/vikunja-file/status": [
+   "dikecualikan",
+   "impor dari layanan luar"
+  ],
+  "GET /notifications": [
+   "dikecualikan",
+   "kotak notifikasi pribadi"
+  ],
+  "POST /notifications": [
+   "dikecualikan",
+   "kotak notifikasi pribadi"
+  ],
+  "POST /notifications/{id}": [
+   "dikecualikan",
+   "kotak notifikasi pribadi"
+  ],
+  "DELETE /projects/{id}/background": [
+   "dikecualikan",
+   "butuh latar terunggah"
+  ],
+  "GET /projects/{id}/background": [
+   "dikecualikan",
+   "butuh latar terunggah"
+  ],
+  "GET /projects/{id}/projectusers": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "GET /projects/{id}/teams": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "PUT /projects/{id}/teams": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "GET /projects/{id}/users": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "PUT /projects/{id}/users": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "GET /projects/{id}/views/{view}/buckets": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "PUT /projects/{id}/views/{view}/buckets": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "GET /projects/{id}/views/{view}/tasks": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "GET /projects/{id}/webhooks": [
+   "dikecualikan",
+   "butuh tipe webhook"
+  ],
+  "PUT /projects/{id}/webhooks": [
+   "dikecualikan",
+   "butuh tipe webhook"
+  ],
+  "DELETE /projects/{id}/webhooks/{webhookID}": [
+   "dikecualikan",
+   "butuh tipe webhook"
+  ],
+  "POST /projects/{id}/webhooks/{webhookID}": [
+   "dikecualikan",
+   "butuh tipe webhook"
+  ],
+  "PUT /projects/{projectID}/duplicate": [
+   "dikecualikan",
+   "menggandakan proyek, bukan akses silang objek"
+  ],
+  "DELETE /projects/{projectID}/teams/{teamID}": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "POST /projects/{projectID}/teams/{teamID}": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "DELETE /projects/{projectID}/users/{userID}": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "POST /projects/{projectID}/users/{userID}": [
+   "dikecualikan",
+   "butuh pengguna/tim lain untuk dibagikan"
+  ],
+  "DELETE /projects/{projectID}/views/{view}/buckets/{bucketID}": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "POST /projects/{projectID}/views/{view}/buckets/{bucketID}": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "GET /projects/{project}/views": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "PUT /projects/{project}/views": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "DELETE /projects/{project}/views/{id}": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "GET /projects/{project}/views/{id}": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "POST /projects/{project}/views/{id}": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "POST /projects/{project}/views/{view}/buckets/{bucket}/tasks": [
+   "dikecualikan",
+   "butuh tipe tampilan/bucket"
+  ],
+  "POST /register": [
+   "dikecualikan",
+   "tingkat server, bukan data per-pemilik"
+  ],
+  "GET /routes": [
+   "dikecualikan",
+   "tingkat server, bukan data per-pemilik"
+  ],
+  "DELETE /subscriptions/{entity}/{entityID}": [
+   "dikecualikan",
+   "butuh entitas langganan generik"
+  ],
+  "PUT /subscriptions/{entity}/{entityID}": [
+   "dikecualikan",
+   "butuh entitas langganan generik"
+  ],
+  "POST /tasks/bulk": [
+   "dikecualikan",
+   "operasi massal lintas tampilan"
+  ],
+  "POST /tasks/{id}/position": [
+   "dikecualikan",
+   "butuh tampilan/bucket"
+  ],
+  "POST /tasks/{projecttask}/read": [
+   "dikecualikan",
+   "penanda sudah-dibaca"
+  ],
+  "GET /tasks/{taskID}/assignees": [
+   "dikecualikan",
+   "butuh pengguna lain"
+  ],
+  "PUT /tasks/{taskID}/assignees": [
+   "dikecualikan",
+   "butuh pengguna lain"
+  ],
+  "POST /tasks/{taskID}/assignees/bulk": [
+   "dikecualikan",
+   "butuh pengguna lain"
+  ],
+  "DELETE /tasks/{taskID}/assignees/{userID}": [
+   "dikecualikan",
+   "butuh pengguna lain"
+  ],
+  "POST /tasks/{taskID}/labels/bulk": [
+   "dikecualikan",
+   "butuh banyak label sekaligus"
+  ],
+  "PUT /tasks/{taskID}/relations": [
+   "dikecualikan",
+   "butuh dua proyek dibagikan sebagian (GHSA-8cmm, diuji terpisah)"
+  ],
+  "DELETE /tasks/{taskID}/relations/{relationKind}/{otherTaskID}": [
+   "dikecualikan",
+   "butuh dua proyek dibagikan sebagian (GHSA-8cmm, diuji terpisah)"
+  ],
+  "GET /tasks/{task}/labels": [
+   "dikecualikan",
+   "pemasangan label ke tugas, bukan akses objek label"
+  ],
+  "PUT /tasks/{task}/labels": [
+   "dikecualikan",
+   "pemasangan label ke tugas, bukan akses objek label"
+  ],
+  "DELETE /tasks/{task}/labels/{label}": [
+   "dikecualikan",
+   "pemasangan label ke tugas, bukan akses objek label"
+  ],
+  "GET /teams": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "PUT /teams": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "DELETE /teams/{id}": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "GET /teams/{id}": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "POST /teams/{id}": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "PUT /teams/{id}/members": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "POST /teams/{id}/members/{userID}/admin": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "DELETE /teams/{id}/members/{username}": [
+   "dikecualikan",
+   "butuh entitas tim lain"
+  ],
+  "PATCH /test/{table}": [
+   "dikecualikan",
+   "endpoint uji internal"
+  ],
+  "GET /tokens": [
+   "dikecualikan",
+   "butuh tipe izin token"
+  ],
+  "PUT /tokens": [
+   "dikecualikan",
+   "butuh tipe izin token"
+  ],
+  "DELETE /tokens/{tokenID}": [
+   "dikecualikan",
+   "butuh tipe izin token"
+  ],
+  "GET /user": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/confirm": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/deletion/cancel": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/deletion/confirm": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/deletion/request": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /user/export": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/export/download": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/export/request": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/logout": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/password": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/password/reset": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/password/token": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /user/settings/avatar": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/settings/avatar": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "PUT /user/settings/avatar/upload": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/settings/email": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/settings/general": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /user/settings/token/caldav": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "PUT /user/settings/token/caldav": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "DELETE /user/settings/token/caldav/{id}": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /user/settings/totp": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/settings/totp/disable": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/settings/totp/enable": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/settings/totp/enroll": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /user/settings/totp/qrcode": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /user/timezones": [
+   "dikecualikan",
+   "daftar statis"
+  ],
+  "POST /user/token": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "POST /user/token/refresh": [
+   "dikecualikan",
+   "akun sendiri, bukan data milik orang lain"
+  ],
+  "GET /users": [
+   "dikecualikan",
+   "pencarian pengguna"
+  ],
+  "GET /webhooks/events": [
+   "dikecualikan",
+   "daftar statis"
+  ],
+  "GET /{kind}/{id}/reactions": [
+   "dikecualikan",
+   "butuh entitas induk generik"
+  ],
+  "PUT /{kind}/{id}/reactions": [
+   "dikecualikan",
+   "butuh entitas induk generik"
+  ],
+  "POST /{kind}/{id}/reactions/delete": [
+   "dikecualikan",
+   "butuh entitas induk generik"
+  ],
+  "GET /{username}/avatar": [
+   "dikecualikan",
+   "avatar publik"
+  ],
+  "GET /labels": [
+   "teruji",
+   ""
+  ],
+  "PUT /labels": [
+   "teruji",
+   ""
+  ],
+  "DELETE /labels/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /labels/{id}": [
+   "teruji",
+   ""
+  ],
+  "PUT /labels/{id}": [
+   "tidak teruji",
+   "pemilik: 405 b'{\"message\":\"Method Not Allowed\"}\\n'"
+  ],
+  "GET /projects": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects": [
+   "teruji",
+   ""
+  ],
+  "DELETE /projects/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /projects/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /projects/{id}/backgrounds/unsplash": [
+   "tidak teruji",
+   "pemilik: 404 b'{\"message\":\"Not Found\"}\\n'"
+  ],
+  "PUT /projects/{id}/backgrounds/upload": [
+   "tidak teruji",
+   "pemilik: 500 b'{\"message\":\"Internal Server Error\"}\\n'"
+  ],
+  "PUT /projects/{id}/tasks": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{project}/shares": [
+   "teruji",
+   ""
+  ],
+  "PUT /projects/{project}/shares": [
+   "teruji",
+   ""
+  ],
+  "DELETE /projects/{project}/shares/{share}": [
+   "teruji",
+   ""
+  ],
+  "GET /projects/{project}/shares/{share}": [
+   "tidak teruji",
+   "pemilik: 404 b'{\"code\":3006,\"message\":\"The project share does not exist.\"}\\n'"
+  ],
+  "POST /shares/{share}/auth": [
+   "tidak teruji",
+   "pemilik: 404 b'{\"code\":3006,\"message\":\"The project share does not exist.\"}\\n'"
+  ],
+  "GET /tasks": [
+   "teruji",
+   ""
+  ],
+  "DELETE /tasks/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{id}": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{id}/attachments": [
+   "teruji",
+   ""
+  ],
+  "PUT /tasks/{id}/attachments": [
+   "teruji",
+   ""
+  ],
+  "DELETE /tasks/{id}/attachments/{attachmentID}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{id}/attachments/{attachmentID}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{taskID}/comments": [
+   "teruji",
+   ""
+  ],
+  "PUT /tasks/{taskID}/comments": [
+   "teruji",
+   ""
+  ],
+  "DELETE /tasks/{taskID}/comments/{commentID}": [
+   "teruji",
+   ""
+  ],
+  "GET /tasks/{taskID}/comments/{commentID}": [
+   "teruji",
+   ""
+  ],
+  "POST /tasks/{taskID}/comments/{commentID}": [
+   "teruji",
+   ""
+  ]
+ }
+}

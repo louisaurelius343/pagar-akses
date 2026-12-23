@@ -1,0 +1,393 @@
+{
+ "ringkas": {
+  "dikecualikan": 82,
+  "teruji": 12,
+  "tidak teruji": 1
+ },
+ "permintaan": 262,
+ "detik": 0.6,
+ "temuan": [],
+ "periksa": [],
+ "endpoint": {
+  "GET /api/ai/providerTypes": [
+   "dikecualikan",
+   "integrasi AI"
+  ],
+  "GET /api/ai/providers/{providerId}/models": [
+   "dikecualikan",
+   "integrasi AI"
+  ],
+  "POST /api/ai:suggestTags": [
+   "dikecualikan",
+   "integrasi AI"
+  ],
+  "POST /api/ai:transcribe": [
+   "dikecualikan",
+   "integrasi AI"
+  ],
+  "GET /api/attachments": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "POST /api/attachments": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "DELETE /api/attachments/{attachment}": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "GET /api/attachments/{attachment}": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "PATCH /api/attachments/{attachment}": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "POST /api/attachments:batchDelete": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "POST /api/attachments:upload": [
+   "dikecualikan",
+   "lampiran berdiri sendiri; butuh isi biner"
+  ],
+  "GET /api/auth/me": [
+   "dikecualikan",
+   "autentikasi/sesi sendiri"
+  ],
+  "POST /api/auth/refresh": [
+   "dikecualikan",
+   "autentikasi/sesi sendiri"
+  ],
+  "POST /api/auth/signin": [
+   "dikecualikan",
+   "autentikasi/sesi sendiri"
+  ],
+  "POST /api/auth/signout": [
+   "dikecualikan",
+   "autentikasi/sesi sendiri"
+  ],
+  "GET /api/identity-providers": [
+   "dikecualikan",
+   "OIDC tingkat instance"
+  ],
+  "POST /api/identity-providers": [
+   "dikecualikan",
+   "OIDC tingkat instance"
+  ],
+  "DELETE /api/identity-providers/{identity-provider}": [
+   "dikecualikan",
+   "OIDC tingkat instance"
+  ],
+  "GET /api/identity-providers/{identity-provider}": [
+   "dikecualikan",
+   "OIDC tingkat instance"
+  ],
+  "PATCH /api/identity-providers/{identity-provider}": [
+   "dikecualikan",
+   "OIDC tingkat instance"
+  ],
+  "GET /api/instance/configuration": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "GET /api/instance/profile": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "POST /api/instance/settings/notification:testEmail": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "POST /api/instance/settings:batchGet": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "GET /api/instance/stats": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "GET /api/instance/{instance}/*": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "PATCH /api/instance/{instance}/*": [
+   "dikecualikan",
+   "pengaturan instance"
+  ],
+  "GET /api/memos/-/linkMetadata": [
+   "dikecualikan",
+   "metadata tautan, bukan objek"
+  ],
+  "POST /api/memos/-/linkMetadata:batchGet": [
+   "dikecualikan",
+   "metadata tautan, bukan objek"
+  ],
+  "DELETE /api/memos/{memo}/reactions/{reaction}": [
+   "dikecualikan",
+   "sub-objek dua tingkat (butuh tipe reaction/share)"
+  ],
+  "DELETE /api/memos/{memo}/shares/{share}": [
+   "dikecualikan",
+   "sub-objek dua tingkat (butuh tipe reaction/share)"
+  ],
+  "GET /api/shares/{shareToken}/memo": [
+   "dikecualikan",
+   "akses lewat token berbagi publik"
+  ],
+  "GET /api/spaces": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "POST /api/spaces": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "DELETE /api/spaces/{space}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "GET /api/spaces/{space}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "PATCH /api/spaces/{space}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "GET /api/spaces/{space}/invitations": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "POST /api/spaces/{space}/invitations": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "DELETE /api/spaces/{space}/invitations/{invitation}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "GET /api/spaces/{space}/invitations/{invitation}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "POST /api/spaces/{space}/invitations/{invitation}:accept": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "POST /api/spaces/{space}/invitations/{invitation}:decline": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "GET /api/spaces/{space}/members": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "DELETE /api/spaces/{space}/members/{member}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "GET /api/spaces/{space}/members/{member}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "PATCH /api/spaces/{space}/members/{member}": [
+   "dikecualikan",
+   "ruang/tim; butuh entitas anggota lain"
+  ],
+  "GET /api/users": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "DELETE /api/users/{user}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "PATCH /api/users/{user}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/linkedIdentities": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users/{user}/linkedIdentities": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "DELETE /api/users/{user}/linkedIdentities/{linkedIdentity}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/linkedIdentities/{linkedIdentity}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/notifications": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "DELETE /api/users/{user}/notifications/{notification}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "PATCH /api/users/{user}/notifications/{notification}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/personalAccessTokens": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users/{user}/personalAccessTokens": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "DELETE /api/users/{user}/personalAccessTokens/{personalAccessToken}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/settings": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/settings/{setting}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "PATCH /api/users/{user}/settings/{setting}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/spaceInvitations": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/stats": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/usage": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/views": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users/{user}/views": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "DELETE /api/users/{user}/views/{view}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/views/{view}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "PATCH /api/users/{user}/views/{view}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users/{user}/views:reorder": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/webhooks": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users/{user}/webhooks": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "DELETE /api/users/{user}/webhooks/{webhook}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "PATCH /api/users/{user}/webhooks/{webhook}": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}/webhooks/{webhook}:getSigningSecret": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/users/{user}:getStats": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users/{user}:importMemos": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "POST /api/users:batchGet": [
+   "dikecualikan",
+   "manajemen pengguna; bukan objek milik satu pengguna"
+  ],
+  "GET /api/memos": [
+   "teruji",
+   ""
+  ],
+  "POST /api/memos": [
+   "teruji",
+   ""
+  ],
+  "DELETE /api/memos/{memo}": [
+   "teruji",
+   ""
+  ],
+  "GET /api/memos/{memo}": [
+   "teruji",
+   ""
+  ],
+  "PATCH /api/memos/{memo}": [
+   "teruji",
+   ""
+  ],
+  "GET /api/memos/{memo}/attachments": [
+   "teruji",
+   ""
+  ],
+  "PATCH /api/memos/{memo}/attachments": [
+   "teruji",
+   ""
+  ],
+  "GET /api/memos/{memo}/reactions": [
+   "teruji",
+   ""
+  ],
+  "POST /api/memos/{memo}/reactions": [
+   "tidak teruji",
+   "pemilik: 400 b'{\"code\":3,\"message\":\"reaction is required\",\"details\":[]}'"
+  ],
+  "GET /api/memos/{memo}/relations": [
+   "teruji",
+   ""
+  ],
+  "PATCH /api/memos/{memo}/relations": [
+   "teruji",
+   ""
+  ],
+  "GET /api/memos/{memo}/shares": [
+   "teruji",
+   ""
+  ],
+  "POST /api/memos/{memo}/shares": [
+   "teruji",
+   ""
+  ]
+ }
+}

@@ -1,0 +1,1280 @@
+{
+ "ringkas": {
+  "dikecualikan": 303,
+  "teruji": 6
+ },
+ "permintaan": 196,
+ "detik": 7.0,
+ "temuan": [
+  {
+   "operasi": "DELETE /repos/{repo}/issues/comments/{id}",
+   "penyerang": "pengguna lain",
+   "bukti": "BERUBAH",
+   "rinci": "204, data korban berubah di: GET /repos/{repo}/issues/comments/{id}, GET /repos/{repo}/issues/{index}, GET /repos/{repo}/issues (200 -> 404)",
+   "data": [
+    "repo=penyerang",
+    "comment=korban"
+   ]
+  },
+  {
+   "operasi": "PATCH /repos/{repo}/issues/comments/{id}",
+   "penyerang": "pengguna lain",
+   "bukti": "BERUBAH",
+   "rinci": "200, data korban berubah di: GET /repos/{repo}/issues/comments/{id} (200 -> 200)",
+   "data": [
+    "repo=penyerang",
+    "comment=korban"
+   ]
+  }
+ ],
+ "periksa": [
+  {
+   "operasi": "GET /repos/{repo}/issues/{index}",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"id\":1,\"url\":\"http://127.0.0.1:33440/api/v1/repos/pauser/ree2af7f20de6/issues/1\",\"html_url\":\"http://127.0.0.1:33440/pau'",
+   "data": [
+    "repo=penyerang",
+    "issue=korban"
+   ]
+  }
+ ],
+ "endpoint": {
+  "GET /activitypub/user/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /activitypub/user/{username}/inbox": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /admin/cron": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /admin/cron/{task}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /admin/orgs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /admin/unadopted": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /admin/unadopted/{owner}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /admin/unadopted/{owner}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /admin/users": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /admin/users": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /admin/users/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /admin/users/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /admin/users/{username}/keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /admin/users/{username}/keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /admin/users/{username}/orgs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /admin/users/{username}/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /markdown": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /markdown/raw": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /nodeinfo": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /notifications": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /notifications": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /notifications/new": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /notifications/threads/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /notifications/threads/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /org/{org}/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /orgs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /orgs/{org}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /orgs/{org}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/hooks": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /orgs/{org}/hooks": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /orgs/{org}/hooks/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/hooks/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /orgs/{org}/hooks/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /orgs/{org}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /orgs/{org}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /orgs/{org}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/members": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /orgs/{org}/members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/public_members": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /orgs/{org}/public_members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/public_members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /orgs/{org}/public_members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /orgs/{org}/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/teams": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /orgs/{org}/teams": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /orgs/{org}/teams/search": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /packages/{owner}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /packages/{owner}/{type}/{name}/{version}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /packages/{owner}/{type}/{name}/{version}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /packages/{owner}/{type}/{name}/{version}/files": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/issues/search": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/migrate": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/search": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/archive/{archive}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/assignees": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/branch_protections": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/branch_protections": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/branch_protections/{name}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/branch_protections/{name}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/branch_protections/{name}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/branches": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/branches": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/branches/{branch}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/branches/{branch}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/collaborators": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/collaborators/{collaborator}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/collaborators/{collaborator}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/collaborators/{collaborator}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/collaborators/{collaborator}/permission": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/commits": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/commits/{ref}/status": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/commits/{ref}/statuses": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/contents": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/contents/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/contents/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/contents/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/contents/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/diffpatch": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/editorconfig/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/forks": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/forks": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/blobs/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/commits/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/commits/{sha}.{diffType}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/notes/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/refs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/refs/{ref}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/tags/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/git/trees/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/hooks": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/hooks": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/hooks/git": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/hooks/git/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/hooks/git/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/hooks/git/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/hooks/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/hooks/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/hooks/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/hooks/{id}/tests": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issue_templates": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/comments": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/comments/{id}/reactions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/comments/{id}/reactions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/comments/{id}/reactions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/issues/{index}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/comments": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/comments": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/comments/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/issues/{index}/comments/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/deadline": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/issues/{index}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/reactions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/reactions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/reactions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/stopwatch/delete": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/stopwatch/start": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/stopwatch/stop": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/subscriptions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/subscriptions/check": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/subscriptions/{user}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/issues/{index}/subscriptions/{user}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/timeline": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/times": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/issues/{index}/times": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/issues/{index}/times": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/issues/{index}/times/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/labels": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/labels/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/languages": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/media/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/milestones": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/milestones": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/milestones/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/milestones/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/milestones/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/mirror-sync": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/notifications": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/notifications": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/pulls/{index}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}.{diffType}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}/commits": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}/files": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/pulls/{index}/merge": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}/merge": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/merge": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/pulls/{index}/requested_reviewers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/requested_reviewers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}/reviews": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/reviews": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/pulls/{index}/reviews/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}/reviews/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/reviews/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/pulls/{index}/reviews/{id}/comments": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/reviews/{id}/dismissals": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/reviews/{id}/undismissals": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/pulls/{index}/update": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/push_mirrors": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/push_mirrors": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/push_mirrors-sync": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/push_mirrors/{name}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/push_mirrors/{name}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/raw/{filepath}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/releases": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/releases": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/releases/tags/{tag}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/releases/tags/{tag}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/releases/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/releases/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/releases/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/releases/{id}/assets": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/releases/{id}/assets": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/releases/{id}/assets/{attachment_id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/releases/{id}/assets/{attachment_id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/releases/{id}/assets/{attachment_id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/reviewers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/signing-key.gpg": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/stargazers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/statuses/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/statuses/{sha}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/subscribers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/subscription": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/subscription": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/subscription": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/tags": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/tags": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/tags/{tag}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/tags/{tag}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/teams": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/teams/{team}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/teams/{team}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/teams/{team}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/times": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/times/{user}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/topics": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/topics": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/topics/{topic}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /repos/{repo}/topics/{topic}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/transfer": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/transfer/accept": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/transfer/reject": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{repo}/wiki/new": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /repos/{repo}/wiki/page/{pageName}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/wiki/page/{pageName}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /repos/{repo}/wiki/page/{pageName}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/wiki/pages": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}/wiki/revisions/{pageName}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /repos/{template_owner}/{template_repo}/generate": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repositories/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /settings/api": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /settings/attachment": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /settings/repository": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /settings/ui": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /signing-key.gpg": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /teams/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /teams/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /teams/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /teams/{id}/members": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /teams/{id}/members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /teams/{id}/members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /teams/{id}/members/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /teams/{id}/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /teams/{id}/repos/{org}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /teams/{id}/repos/{org}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /teams/{id}/repos/{org}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /topics/search": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/applications/oauth2": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /user/applications/oauth2": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /user/applications/oauth2/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/applications/oauth2/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /user/applications/oauth2/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /user/emails": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/emails": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /user/emails": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/followers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/following": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /user/following/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/following/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /user/following/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/gpg_key_token": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /user/gpg_key_verify": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/gpg_keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /user/gpg_keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /user/gpg_keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/gpg_keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /user/keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /user/keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/keys/{id}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/orgs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /user/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/settings": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PATCH /user/settings": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/starred": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /user/starred/{owner}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/starred/{owner}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "PUT /user/starred/{owner}/{repo}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/stopwatches": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/subscriptions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/teams": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /user/times": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/search": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/followers": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/following": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/following/{target}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/gpg_keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/heatmap": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/keys": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/orgs": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/orgs/{org}/permissions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/repos": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/starred": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/subscriptions": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /users/{username}/tokens": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "POST /users/{username}/tokens": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "DELETE /users/{username}/tokens/{token}": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /version": [
+   "dikecualikan",
+   "di luar lingkup: baca repo/isu privat + komentar via id global"
+  ],
+  "GET /repos/{repo}": [
+   "teruji",
+   ""
+  ],
+  "GET /repos/{repo}/issues": [
+   "teruji",
+   ""
+  ],
+  "DELETE /repos/{repo}/issues/comments/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /repos/{repo}/issues/comments/{id}": [
+   "teruji",
+   ""
+  ],
+  "PATCH /repos/{repo}/issues/comments/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /repos/{repo}/issues/{index}": [
+   "teruji",
+   ""
+  ]
+ }
+}

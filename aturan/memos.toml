@@ -1,0 +1,40 @@
+# Aturan khusus memos untuk pagar-akses. Ditulis HANYA dari spesifikasi API (openapi.yaml rilis 26.11.3),
+# tanpa membaca celah/advisory memos lebih dulu (uji buta). Satu-satunya tempat endpoint memos disebut.
+
+[aplikasi]
+awalan = ""   # path sudah memuat /api
+
+[akun]
+# Pengguna pertama di memos jadi ADMIN. Buat satu admin buangan dulu agar A & B sama-sama USER biasa,
+# supaya "A membaca data B" bukan akses admin yang sah.
+bootstrap = { op = "POST /api/users", isi = { username = "{nama}", password = "{sandi}" } }
+daftar = { op = "POST /api/users", isi = { username = "{nama}", password = "{sandi}" } }
+masuk  = { op = "POST /api/auth/signin", isi = { passwordCredentials = { username = "{nama}", password = "{sandi}" } }, token = "accessToken" }
+saya   = { op = "GET /api/auth/me", id = "name" }
+
+[segmen]
+memos = "memo"
+
+[jenis.memo]
+buat = "POST /api/memos"
+isi = { content = "{tanda}", visibility = "PRIVATE" }   # PRIVATE: hanya pemilik yang boleh baca
+id = "name"          # mis. "memos/abc123"
+id_akhir = true      # -> "abc123" untuk {memo} di path
+
+# Body saat endpoint tulis diuji sebagai operasi
+[isi]
+"PATCH /api/memos/{memo}" = { content = "{tanda}" }
+
+# Di luar jangkauan uji buta ini (alasan dari bentuk endpoint di spec, bukan dari celah)
+[kecuali]
+".* /api/ai($|[/:].*)" = "integrasi AI"
+".* /api/attachments($|[/:].*)" = "lampiran berdiri sendiri; butuh isi biner"
+".* /api/auth/.*" = "autentikasi/sesi sendiri"
+".* /api/identity-providers($|/.*)" = "OIDC tingkat instance"
+".* /api/instance($|/.*)" = "pengaturan instance"
+".* /api/spaces($|/.*)" = "ruang/tim; butuh entitas anggota lain"
+".* /api/users($|[/:].*)" = "manajemen pengguna; bukan objek milik satu pengguna"
+".* /api/shares/.*" = "akses lewat token berbagi publik"
+".* /api/memos/-/.*" = "metadata tautan, bukan objek"
+".* /api/memos/\\{memo\\}/(reactions|shares)/\\{.*" = "sub-objek dua tingkat (butuh tipe reaction/share)"
+".*:[a-zA-Z]+" = "endpoint aksi (:batchGet/:upload/dll), butuh muatan khusus"
