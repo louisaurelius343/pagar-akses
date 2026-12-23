@@ -17,15 +17,16 @@ PENYERANG, KORBAN = "A", "B"
 class Klien:
     """Satu koneksi HTTP yang dipakai ulang."""
 
-    def __init__(self, basis):
+    def __init__(self, basis, kepala_auth="Authorization"):
         u = urllib.parse.urlsplit(basis)
         self.host, self.port, self.awalan = u.hostname, u.port, u.path.rstrip("/")
+        self.kepala_auth = kepala_auth  # nama header bawa-token; sebagian app pakai X-Auth, bukan Authorization
         self.kon, self.jumlah = None, 0
 
     def kirim(self, metode, path, auth=None, isi=None, berkas=None):
         kepala, data = {}, None
         if auth:
-            kepala["Authorization"] = auth
+            kepala[self.kepala_auth] = auth
         if berkas:
             batas = "batas" + secrets.token_hex(8)
             nama, konten = berkas
@@ -185,7 +186,8 @@ class Dunia:
 class Penguji:
     def __init__(self, basis, spec, aturan):
         self.aturan = aturan
-        self.klien = Klien(basis + aturan["aplikasi"].get("awalan", ""))
+        self.klien = Klien(basis + aturan["aplikasi"].get("awalan", ""),
+                           aturan.get("akun", {}).get("auth_header", "Authorization"))
         self.akun, self.temuan, self.periksa = {}, [], []
         self.hasil = collections.OrderedDict()
         self.operasi = []
@@ -259,7 +261,8 @@ class Penguji:
                 st, b = self.klien.kirim(m, p, None, susun(a["masuk"]["isi"], ctx))
                 if not 200 <= st < 300:
                     raise GagalSiap(f"akun masuk: {st} {b[:200]!r}")
-                ctx["token"] = ambil(json.loads(b), a["masuk"]["token"])
+                tok = a["masuk"].get("token")  # tanpa field "token": jawaban masuk = token mentah (teks), mis. Filebrowser
+                ctx["token"] = ambil(json.loads(b), tok) if tok else b.decode("utf-8", "replace").strip()
             if "saya" in a:
                 m, p = a["saya"]["op"].split(" ", 1)
                 try:  # id akun hanya dipakai bila ada jenis bertipe "id"; tak wajib ada

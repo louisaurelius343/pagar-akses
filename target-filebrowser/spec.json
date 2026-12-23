@@ -1,0 +1,21 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "File Browser", "version": "2.23.0" },
+  "_catatan": "Spec minimal disusun BUTA dari klien API frontend (frontend/src/api/*.js @ v2.23.0): hanya metode+path, tanpa membaca logika otorisasi server.",
+  "paths": {
+    "/api/login": { "post": {} },
+    "/api/logout": { "post": {} },
+    "/api/renew": { "post": {} },
+    "/api/resources/{path}": { "get": {}, "post": {}, "put": {}, "patch": {}, "delete": {} },
+    "/api/raw/{path}": { "get": {} },
+    "/api/usage/{path}": { "get": {} },
+    "/api/shares": { "get": {} },
+    "/api/share/{path}": { "get": {}, "post": {} },
+    "/api/share/{hash}": { "delete": {} },
+    "/api/users": { "get": {}, "post": {} },
+    "/api/users/{id}": { "get": {}, "put": {}, "delete": {} },
+    "/api/settings": { "get": {}, "put": {} },
+    "/api/public/share/{hash}": { "get": {} },
+    "/api/public/dl/{hash}": { "get": {} }
+  }
+}

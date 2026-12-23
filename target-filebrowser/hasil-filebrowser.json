@@ -1,0 +1,144 @@
+{
+  "ringkas": {
+    "dikecualikan": 22,
+    "teruji": 1
+  },
+  "permintaan": 18,
+  "detik": 0.3,
+  "cakupan": {
+    "total": 23,
+    "teruji": 1,
+    "persen": 4
+  },
+  "temuan": [
+    {
+      "operasi": "DELETE /api/share/{hash}",
+      "penyerang": "pengguna lain",
+      "bukti": "BERUBAH",
+      "rinci": "200, data korban berubah di: GET /api/shares (200 -> 200)",
+      "data": [
+        "share=korban"
+      ]
+    }
+  ],
+  "periksa": [],
+  "kunci": [
+    "DELETE /api/resources/{path}",
+    "DELETE /api/share/{hash}",
+    "DELETE /api/users/{id}",
+    "GET /api/public/dl/{hash}",
+    "GET /api/public/share/{hash}",
+    "GET /api/raw/{path}",
+    "GET /api/resources/{path}",
+    "GET /api/settings",
+    "GET /api/share/{path}",
+    "GET /api/shares",
+    "GET /api/usage/{path}",
+    "GET /api/users",
+    "GET /api/users/{id}",
+    "PATCH /api/resources/{path}",
+    "POST /api/login",
+    "POST /api/logout",
+    "POST /api/renew",
+    "POST /api/resources/{path}",
+    "POST /api/share/{path}",
+    "POST /api/users",
+    "PUT /api/resources/{path}",
+    "PUT /api/settings",
+    "PUT /api/users/{id}"
+  ],
+  "endpoint": {
+    "POST /api/login": [
+      "dikecualikan",
+      "autentikasi, bukan objek akses"
+    ],
+    "POST /api/logout": [
+      "dikecualikan",
+      "sesi, bukan objek akses"
+    ],
+    "GET /api/public/dl/{hash}": [
+      "dikecualikan",
+      "share publik memang untuk umum lewat hash (fitur, bukan celah)"
+    ],
+    "GET /api/public/share/{hash}": [
+      "dikecualikan",
+      "share publik memang untuk umum lewat hash (fitur, bukan celah)"
+    ],
+    "GET /api/raw/{path}": [
+      "dikecualikan",
+      "unduh, alamat relatif-scope"
+    ],
+    "POST /api/renew": [
+      "dikecualikan",
+      "perpanjang token sendiri"
+    ],
+    "DELETE /api/resources/{path}": [
+      "dikecualikan",
+      "alamat relatif-scope (path di-resolve di scope pemanggil), bukan id global — menyerang 'path B' justru menyentuh berkas A → tak bisa diuji tukar-pemilik"
+    ],
+    "GET /api/resources/{path}": [
+      "dikecualikan",
+      "alamat relatif-scope (path di-resolve di scope pemanggil), bukan id global — menyerang 'path B' justru menyentuh berkas A → tak bisa diuji tukar-pemilik"
+    ],
+    "PATCH /api/resources/{path}": [
+      "dikecualikan",
+      "alamat relatif-scope (path di-resolve di scope pemanggil), bukan id global — menyerang 'path B' justru menyentuh berkas A → tak bisa diuji tukar-pemilik"
+    ],
+    "POST /api/resources/{path}": [
+      "dikecualikan",
+      "alamat relatif-scope (path di-resolve di scope pemanggil), bukan id global — menyerang 'path B' justru menyentuh berkas A → tak bisa diuji tukar-pemilik"
+    ],
+    "PUT /api/resources/{path}": [
+      "dikecualikan",
+      "alamat relatif-scope (path di-resolve di scope pemanggil), bukan id global — menyerang 'path B' justru menyentuh berkas A → tak bisa diuji tukar-pemilik"
+    ],
+    "GET /api/settings": [
+      "dikecualikan",
+      "setelan global admin, bukan objek per-pengguna"
+    ],
+    "PUT /api/settings": [
+      "dikecualikan",
+      "setelan global admin, bukan objek per-pengguna"
+    ],
+    "GET /api/share/{path}": [
+      "dikecualikan",
+      "path relatif-scope; POST dipakai sebagai penyiapan share pemilik"
+    ],
+    "POST /api/share/{path}": [
+      "dikecualikan",
+      "path relatif-scope; POST dipakai sebagai penyiapan share pemilik"
+    ],
+    "GET /api/shares": [
+      "dikecualikan",
+      "daftar milik pemanggil; tak membawa id korban (bukan op tukar-pemilik) + dipakai sebagai potret"
+    ],
+    "GET /api/usage/{path}": [
+      "dikecualikan",
+      "kuota, alamat relatif-scope"
+    ],
+    "GET /api/users": [
+      "dikecualikan",
+      "akun admin & pra-sedia; bukan objek yang dibuat pemilik non-admin — di luar model"
+    ],
+    "POST /api/users": [
+      "dikecualikan",
+      "akun admin & pra-sedia; bukan objek yang dibuat pemilik non-admin — di luar model"
+    ],
+    "DELETE /api/users/{id}": [
+      "dikecualikan",
+      "akun admin & pra-sedia; bukan objek yang dibuat pemilik non-admin — di luar model"
+    ],
+    "GET /api/users/{id}": [
+      "dikecualikan",
+      "akun admin & pra-sedia; bukan objek yang dibuat pemilik non-admin — di luar model"
+    ],
+    "PUT /api/users/{id}": [
+      "dikecualikan",
+      "akun admin & pra-sedia; bukan objek yang dibuat pemilik non-admin — di luar model"
+    ],
+    "DELETE /api/share/{hash}": [
+      "teruji",
+      ""
+    ]
+  }
+}

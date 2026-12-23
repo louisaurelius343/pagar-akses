@@ -1,0 +1,47 @@
+# File Browser v2.23.0 — ditulis BUTA (hanya dari klien API frontend; advisory tak dibaca sampai temuan dikunci).
+#
+# Catatan model: File Browser mengalamatkan berkas dengan PATH relatif-scope (path di-resolve
+# di dalam scope si pemanggil). Jadi path yang sama ("/pagar.txt") menunjuk berkas BERBEDA untuk
+# A dan B — bukan id global. Endpoint /api/resources, /api/raw, /api/usage, /api/share/{path} karena
+# itu TAK bisa diuji tukar-pemilik (menyerang "path B" sebenarnya menyentuh berkas A sendiri → akan
+# jadi positif-palsu). Satu-satunya pengenal GLOBAL lintas-pengguna adalah HASH share. Maka hanya
+# DELETE /api/share/{hash} yang diuji tukar-pemilik: A mencoba menghapus share milik B dengan hash B.
+
+[aplikasi]
+# tanpa awalan (API di root)
+
+[akun]
+auth = "{token}"          # File Browser membawa JWT di header X-Auth (bukan Authorization), tanpa prefiks
+auth_header = "X-Auth"
+masuk = { op = "POST /api/login", isi = { username = "{nama}", password = "{sandi}", recaptcha = "" } }
+# tanpa field "token" di [masuk] → jawaban login dipakai mentah sebagai token (teks JWT)
+
+[[akun.pengguna]]
+username = "pauser"
+password = "Lab-pa-123456"
+
+[[akun.pengguna]]
+username = "pbuser"
+password = "Lab-pb-123456"
+
+[segmen]
+share = "share"           # ruas setelah "share" (hash) → jenis share
+
+[jenis.share]
+buat = "POST /api/share/pagar.txt"   # pemilik membuat share untuk pagar.txt-nya sendiri
+isi = {}                             # body "{}" (tanpa sandi/kedaluwarsa)
+id = "hash"                          # pengenal share = hash (global)
+lihat = ["GET /api/shares"]          # potret pemilik: daftar share miliknya (deteksi BERUBAH)
+
+[kecuali]
+"POST /api/login" = "autentikasi, bukan objek akses"
+"POST /api/logout" = "sesi, bukan objek akses"
+"POST /api/renew" = "perpanjang token sendiri"
+"(GET|POST|PUT|PATCH|DELETE) /api/resources/.*" = "alamat relatif-scope (path di-resolve di scope pemanggil), bukan id global — menyerang 'path B' justru menyentuh berkas A → tak bisa diuji tukar-pemilik"
+"GET /api/raw/.*" = "unduh, alamat relatif-scope"
+"GET /api/usage/.*" = "kuota, alamat relatif-scope"
+"GET /api/shares" = "daftar milik pemanggil; tak membawa id korban (bukan op tukar-pemilik) + dipakai sebagai potret"
+"(GET|POST) /api/share/\\{path\\}" = "path relatif-scope; POST dipakai sebagai penyiapan share pemilik"
+"(GET|POST|PUT|DELETE) /api/users.*" = "akun admin & pra-sedia; bukan objek yang dibuat pemilik non-admin — di luar model"
+"(GET|PUT) /api/settings" = "setelan global admin, bukan objek per-pengguna"
+"GET /api/public/.*" = "share publik memang untuk umum lewat hash (fitur, bukan celah)"

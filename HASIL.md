@@ -14,6 +14,7 @@ Tiap uji hanya **melingkupi sebagian endpoint**, sisanya sengaja dikecualikan de
 | memos 26.11.3 | 12 | 95 | 13% |
 | Gitea 1.18.0 (tukar-pemilik) | 6 | 309 | 2% |
 | Gotify 2.4.0 | 12 | 32 | 38% |
+| File Browser 2.23.0 | 1 | 23 | 4% |
 
 Angka ini **disengaja, bukan kelemahan tersembunyi**: alat ini **penjaga regresi akses berlingkup**, bukan pemindai menyeluruh. Yang membuatnya jujur adalah gerbang: sejak 23 Des ada **manifest** (`aturan/*.lock`) + mode `--ketat`, sehingga endpoint **baru** (tak ada di manifest) atau **gagal diuji** menggagalkan build — lingkup tak bisa menyusut diam-diam, dan tiap endpoint wajib punya keputusan tertulis (diuji, atau dikecualikan dengan alasan). Tanpa itu, pola `[kecuali]` yang lebar bisa menelan endpoint baru tanpa suara.
 
@@ -91,13 +92,14 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 
 **Apakah ADA bug yang seharusnya terdeteksi di 1.18.0?** Advisory (dibuka setelah kunci) menunjukkan era itu memang punya bug akses — tapi **di luar model tukar-pemilik/anon** yang diuji: kebocoran diff code-review via *review-id asing* (CWE-639, ≥1.14), traversal hapus lampiran rilis (CWE-22/639), push-mirror cek izin di pemilik bukan pemanggil (≥1.18), token Actions, kebocoran keanggotaan org/feed. Semuanya endpoint yang **kukecualikan** (rilis, pull/review, actions, org, mirror) atau butuh **referensi id-sub lintas-induk**, bukan sekadar GET repo/isu orang lain.
 
-**Kesimpulan jujur empat app:**
+**Kesimpulan jujur lima app:**
 | Uji | Model sumber | Buta? | Hasil |
 |---|---|---|---|
 | Vikunja 2.1.0/2.3.0 | id-datar | tidak (advisory dibaca) | **deteksi** 2 IDOR nyata (BOCOR), 0 di versi tambalan, 0 FP |
 | memos 26.11.3 | nama-sumber | ya | true negative, 0 FP (tak ada bug utk ditemukan) |
 | Gitea 1.18.0 | ber-owner | ya | true negative **dalam lingkup** (dikonfirmasi 12 endpoint), 0 FP; bug era itu ada tapi di luar model/lingkup |
 | Gotify 2.4.0 | ber-owner (Basic, akun admin) | ya | true negative (semua lintas-akun 404), 0 FP; bug in-range era (GHSA-3hcj) di luar model (CWE-620 akun-sendiri) |
+| File Browser 2.23.0 | hash-share global (X-Auth) | ya | **DETEKSI BUTA POSITIF**: IDOR hapus-share lintas-pengguna (CWE-639), terkonfirmasi sumber, **tak ada di DB advisory** |
 
 **Amplop deteksi tool (yang paling berguna untuk portofolio):** sebagai **penjaga regresi/CI tukar-pemilik** ia andal dan **nol alarm palsu** di tiga model sumber yang sangat berbeda, dari TOML saja. Untuk menangkap bug akses modern yang lebih halus perlu (a) memperluas endpoint yang dipindai, dan (b) model serangan "id-sub global di bawah induk yang salah" (CWE-639) — logika kombinasi tool sudah mendukung ini **bila** sub-objek ber-id global (di Gitea nomor isu per-repo, jadi tak kena). Deteksi-buta atas bug tukar-pemilik belum pernah menyala karena **dua target buta memang tak punya** bug kelas itu — temuan yang jujur tentang kondisi app arus-utama hari ini.
 
@@ -149,6 +151,47 @@ model tukar-pemilik** dan sebagian **versi lain**:
 aman** di 2.4.0 (semua lintas-akun 404), dan satu bug in-range era itu (GHSA-3hcj) **di luar kelas yang
 diuji** (CWE-620 kredensial akun-sendiri, bukan BOLA). Tool tak melaporkan temuan = **benar, bukan buta**.
 
+## Uji buta #5: File Browser v2.23.0 (23 Des 2026) — DETEKSI BUTA POSITIF ✅
+Target ke-5: app & domain baru (manajer berkas, rilis 2022), dipilih buta. **Advisory TAK dibaca
+sampai temuan dikunci.** Memakai **skema auth ke-4**: header **X-Auth** membawa JWT mentah
+(bukan Authorization/Bearer/Basic) — ditambahkan ke pagar sebagai opsi `auth_header` + login
+token-mentah, tetap app-agnostik (§Generalitas). Aturan ditulis buta **hanya dari klien API frontend**
+(metode+path, bukan logika otorisasi server).
+
+**Model & cakupan jujur:** File Browser mengalamatkan berkas dengan **path relatif-scope** (path
+di-resolve di scope pemanggil). Jadi `/api/resources`, `/api/raw`, dll **bukan id global** dan tak bisa
+diuji tukar-pemilik — menyerang "path B" justru menyentuh berkas A sendiri (positif-palsu) → **dikecualikan
+dengan alasan**. Satu-satunya pengenal **global lintas-pengguna** adalah **hash share**. Maka hanya
+**1 dari 23 endpoint** yang sah diuji tukar-pemilik: `DELETE /api/share/{hash}` (cakupan 4% — dan justru
+endpoint itulah yang rentan).
+
+**TEMUAN (TERKUNCI sebelum ground truth & advisory):** `DELETE /api/share/{hash}` oleh **pengguna lain**
+→ **BERUBAH**. Pengguna A (non-admin, scope sendiri) menghapus share milik B hanya dengan hash B; daftar
+share B (`GET /api/shares`) berubah dari berisi → kosong. **IDOR/BOLA, CWE-639.** 18 permintaan, <1 dtk, tanpa AI.
+
+**Ground truth (`bukti/filebrowser_gt.py`):** token A≠B (dua non-admin berbeda); B buat share `s8Q93ar_`
+(userID B); **A DELETE hash B → `200 OK`**; daftar share B jadi `[]`; hash ngawur → 200 juga (handler
+hapus-by-hash **tanpa cek pemilik/keberadaan**); B hapus miliknya = sah (baseline). → **terkonfirmasi, 0 FP.**
+
+**Advisory & sumber (dibuka SETELAH kunci):**
+- **Tak ada GHSA** untuk "hapus share pengguna lain". 20+ advisory File Browser lain (traversal, simlink,
+  DoS, signup-root, dll); yang terdekat (GHSA-r6pg) soal menghapus *berkas* yang menyisakan link share —
+  bukan hapus-share lintas-pengguna — dan mulai 2.63.6. Jadi pagar menemukan IDOR **yang tak terkatalog**.
+- **Sumber memastikan akar + perbaikan:** di v2.23.0 `shareDeleteHandler` = `d.store.Share.Delete(hash)`
+  **tanpa cek pemilik**; versi terkini (2.63.23) menambah persis cek yang hilang:
+  `if link.UserID != d.user.ID && !d.user.Perm.Admin { return ditolak }`. Bug nyata di 2.23.0, diperbaiki diam-diam kemudian.
+
+**Arti — inilah bukti yang dikejar.** pagar-akses menemukan **IDOR tukar-pemilik nyata secara BUTA**
+(tanpa baca advisory), **deterministik, tanpa token**, di app/domain/skema-auth baru — dan bug itu **tak
+ada di basis data advisory**. Bukan menemukan ulang yang sudah dibaca (seperti Vikunja), bukan true negative
+(memos/Gotify): ini **deteksi positif buta** yang dikonfirmasi oleh kode sumber.
+
+## Generalitas penguji (tetap tanpa AI, tetap app-agnostik)
+Lima app teruji dengan **empat skema auth** lewat TOML saja, inti `pagar.py` tak tahu aplikasi apa pun:
+Bearer-token (Vikunja), nama-sumber AIP (memos), **Basic + akun pra-sedia** (Gitea, Gotify), dan
+**X-Auth + token mentah** (File Browser — tambahan `auth_header` di [akun], app-agnostik). Juga empat model
+pengenal: id-datar, nama-sumber, gabung owner/repo, dan **hash global**. Satu logika serangan yang sama.
+
 ## Pembanding AI (23 Des 2026) — ringkas
 Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diuji adil: kode handler fokus Gitea `issue_comment.go` (memuat bug rentan + saudara amannya), prompt netral, 2 lari, plus versi tambalan sebagai uji presisi.
 
@@ -171,6 +214,8 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 | `target-gitea/` | Peluncur Gitea (CLI app.ini + 3 akun), hasil, swagger; probe ground truth di `bukti/gitea_gt.py`/`gitea_cmt.py`. |
 | `target-gotify/` | Peluncur Gotify (SQLite, 2 user non-admin via admin API), spec; probe ground truth di `bukti/gotify_gt.py`. |
 | `aturan/gotify.toml` | Aturan Gotify, ditulis buta dari spec (auth Basic, akun pra-sedia). |
+| `target-filebrowser/` | Peluncur File Browser (2 user non-admin, scope + berkas disemai), spec dari klien API frontend; probe ground truth di `bukti/filebrowser_gt.py`. |
+| `aturan/filebrowser.toml` | Aturan File Browser, ditulis buta (auth X-Auth token-mentah, model hash-share global). |
 | `bukti/` | Probe ground truth + artefak mentah pembanding AI (lihat `bukti/README.md`). |
 | `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
 | `PEMBANDING-AI.md` | Perbandingan AI-baca-kode (gpt-6.1-terra) vs pagar-akses, dengan ground truth. |
