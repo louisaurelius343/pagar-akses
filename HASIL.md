@@ -13,6 +13,7 @@ Tiap uji hanya **melingkupi sebagian endpoint**, sisanya sengaja dikecualikan de
 | Vikunja 2.1.0 | 26 | 147 | 18% |
 | memos 26.11.3 | 12 | 95 | 13% |
 | Gitea 1.18.0 (tukar-pemilik) | 6 | 309 | 2% |
+| Gotify 2.4.0 | 12 | 32 | 38% |
 
 Angka ini **disengaja, bukan kelemahan tersembunyi**: alat ini **penjaga regresi akses berlingkup**, bukan pemindai menyeluruh. Yang membuatnya jujur adalah gerbang: sejak 23 Des ada **manifest** (`aturan/*.lock`) + mode `--ketat`, sehingga endpoint **baru** (tak ada di manifest) atau **gagal diuji** menggagalkan build — lingkup tak bisa menyusut diam-diam, dan tiap endpoint wajib punya keputusan tertulis (diuji, atau dikecualikan dengan alasan). Tanpa itu, pola `[kecuali]` yang lebar bisa menelan endpoint baru tanpa suara.
 
@@ -90,12 +91,13 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 
 **Apakah ADA bug yang seharusnya terdeteksi di 1.18.0?** Advisory (dibuka setelah kunci) menunjukkan era itu memang punya bug akses — tapi **di luar model tukar-pemilik/anon** yang diuji: kebocoran diff code-review via *review-id asing* (CWE-639, ≥1.14), traversal hapus lampiran rilis (CWE-22/639), push-mirror cek izin di pemilik bukan pemanggil (≥1.18), token Actions, kebocoran keanggotaan org/feed. Semuanya endpoint yang **kukecualikan** (rilis, pull/review, actions, org, mirror) atau butuh **referensi id-sub lintas-induk**, bukan sekadar GET repo/isu orang lain.
 
-**Kesimpulan jujur tiga app:**
+**Kesimpulan jujur empat app:**
 | Uji | Model sumber | Buta? | Hasil |
 |---|---|---|---|
 | Vikunja 2.1.0/2.3.0 | id-datar | tidak (advisory dibaca) | **deteksi** 2 IDOR nyata (BOCOR), 0 di versi tambalan, 0 FP |
 | memos 26.11.3 | nama-sumber | ya | true negative, 0 FP (tak ada bug utk ditemukan) |
 | Gitea 1.18.0 | ber-owner | ya | true negative **dalam lingkup** (dikonfirmasi 12 endpoint), 0 FP; bug era itu ada tapi di luar model/lingkup |
+| Gotify 2.4.0 | ber-owner (Basic, akun admin) | ya | true negative (semua lintas-akun 404), 0 FP; bug in-range era (GHSA-3hcj) di luar model (CWE-620 akun-sendiri) |
 
 **Amplop deteksi tool (yang paling berguna untuk portofolio):** sebagai **penjaga regresi/CI tukar-pemilik** ia andal dan **nol alarm palsu** di tiga model sumber yang sangat berbeda, dari TOML saja. Untuk menangkap bug akses modern yang lebih halus perlu (a) memperluas endpoint yang dipindai, dan (b) model serangan "id-sub global di bawah induk yang salah" (CWE-639) — logika kombinasi tool sudah mendukung ini **bila** sub-objek ber-id global (di Gitea nomor isu per-repo, jadi tak kena). Deteksi-buta atas bug tukar-pemilik belum pernah menyala karena **dua target buta memang tak punya** bug kelas itu — temuan yang jujur tentang kondisi app arus-utama hari ini.
 
@@ -117,6 +119,36 @@ Tindak lanjut uji buta #3: menguji apakah tool menangkap bug akses yang lebih ha
 
 **Arti untuk portofolio:** melengkapi amplop deteksi. Tool kini terbukti menangkap **dua kelas** di app nyata: tukar-pemilik (Vikunja) **dan** id-sub-global-di-induk-salah/CWE-639 (Gitea), deterministik, 0 token AI, 0 alarm palsu — dengan logika kombinasi yang sama, hanya beda pemodelan di TOML.
 
+## Uji buta #4: Gotify v2.4.0 (23 Des 2026) — deteksi buta, app ke-4
+App ke-4 dipilih berdasar **umur** (rilis Sep 2023, ~2¼ thn), bukan baca perbaikannya.
+**Advisory/CHANGELOG tidak dibaca sampai temuan dikunci.** Model baru lagi: server notifikasi push;
+objek per-pengguna **application** & **client**; auth **Basic**; akun dibuat admin (non-admin) via API;
+tanpa awalan (basePath root). Aturan ditulis buta hanya dari `spec.json` (20 path).
+
+**Hasil (TERKUNCI sebelum ground truth & advisory):** 82 permintaan, <1 dtk, tanpa AI.
+**0 TEMUAN, 0 PERIKSA, 12 teruji (38%), 0 tidak-teruji.** Lingkup: application + client
+(PUT/DELETE `/{id}`, baca pesan app, daftar). Endpoint di luar basic-auth (POST /message butuh token
+aplikasi, unggah gambar, `/user*` admin, plugin, websocket) dikecualikan dengan alasan.
+
+**Ground truth (`bukti/gotify_gt.py`):** A (non-admin) menembak objek B → **semua 404** (Gotify
+mencakup lookup objek ke pemanggil, objek B tak terlihat): `PUT`/`DELETE /application/{idB}`,
+`GET`/`DELETE /application/{idB}/message`, `PUT`/`DELETE /client/{idB}`, `DELETE /message/{idB}`;
+`GET /message` A **tak membocorkan** pesan B. Eskalasi hak A→admin (`GET`/`POST`/`DELETE /user*`) →
+**semua 403**. B utuh. → **true negative terkonfirmasi, 0 FP.**
+
+**Apakah ada bug di 2.4.0?** Advisory (dibuka setelah kunci): era itu memang punya bug, tapi **di luar
+model tukar-pemilik** dan sebagian **versi lain**:
+- GHSA-phfm (buat user tanpa sesi ter-elevasi, CWE-288), GHSA-3222 (kebocoran token via update API,
+  CWE-201), GHSA-fm4q (race, CWE-367): **v3.x saja — 2.4.0 tak kena**; lagipula bukan tukar-pemilik
+  (elevasi-sesi admin / over-disclosure ke pengguna yang **sama** / TOCTOU).
+- GHSA-3hcj (ganti sandi tanpa sandi lama, CWE-620): **2.4.0 KENA**, dan **kuverifikasi nyata**
+  (`POST /current/user/password` tanpa sandi lama → 200, sandi baru dipakai login). Tapi ini bug
+  **akun-sendiri** (kredensial), bukan "A akses data B lewat id"; endpointnya **kukecualikan** ("akun sendiri").
+
+**Arti:** amplop deteksi lagi-lagi tepat. Permukaan tukar-pemilik/IDOR yang diuji pagar-akses **memang
+aman** di 2.4.0 (semua lintas-akun 404), dan satu bug in-range era itu (GHSA-3hcj) **di luar kelas yang
+diuji** (CWE-620 kredensial akun-sendiri, bukan BOLA). Tool tak melaporkan temuan = **benar, bukan buta**.
+
 ## Pembanding AI (23 Des 2026) — ringkas
 Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diuji adil: kode handler fokus Gitea `issue_comment.go` (memuat bug rentan + saudara amannya), prompt netral, 2 lari, plus versi tambalan sebagai uji presisi.
 
@@ -137,6 +169,8 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 | `target-memos/` | Peluncur memos, hasil; probe ground truth di `bukti/memos_gt.py`. |
 | `aturan/gitea.toml` | Aturan Gitea (auth Basic, akun pra-sedia, gabung owner/repo, komentar id-global), dari spec. |
 | `target-gitea/` | Peluncur Gitea (CLI app.ini + 3 akun), hasil, swagger; probe ground truth di `bukti/gitea_gt.py`/`gitea_cmt.py`. |
+| `target-gotify/` | Peluncur Gotify (SQLite, 2 user non-admin via admin API), spec; probe ground truth di `bukti/gotify_gt.py`. |
+| `aturan/gotify.toml` | Aturan Gotify, ditulis buta dari spec (auth Basic, akun pra-sedia). |
 | `bukti/` | Probe ground truth + artefak mentah pembanding AI (lihat `bukti/README.md`). |
 | `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
 | `PEMBANDING-AI.md` | Perbandingan AI-baca-kode (gpt-6.1-terra) vs pagar-akses, dengan ground truth. |

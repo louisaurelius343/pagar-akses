@@ -1,0 +1,52 @@
+# Aturan Gotify v2.4.0 untuk pagar-akses. DITULIS BUTA: hanya dari spec.json (permukaan API);
+# advisory/CHANGELOG TIDAK dibaca sampai temuan dikunci. Model: objek per-pengguna application &
+# client, auth Basic, akun dibuat admin (non-admin) oleh peluncur. Tanpa awalan (basePath root).
+
+[aplikasi]
+
+[akun]
+auth = "Basic {basic}"
+saya = { op = "GET /current/user", id = "id" }
+[[akun.pengguna]]
+username = "pauser"
+password = "Lab-pa-123456"
+[[akun.pengguna]]
+username = "pbuser"
+password = "Lab-pb-123456"
+
+[segmen]
+application = "application"
+client = "client"
+message = "message"
+
+[jenis.application]
+buat = "POST /application"
+isi = { name = "{acak}", description = "{tanda}" }
+
+[jenis.client]
+buat = "POST /client"
+isi = { name = "{tanda}" }
+
+# Body yang dikirim saat endpoint TULIS diuji sebagai aksi. {tanda} = tanda pengirim,
+# jadi tulisan lintas-akun yang berhasil terlihat sebagai BERUBAH pada bacaan pemilik.
+[isi]
+"POST /application" = { name = "{acak}", description = "{tanda}" }
+"PUT /application/{id}" = { name = "{acak}", description = "{tanda}" }
+"POST /client" = { name = "{tanda}" }
+"PUT /client/{id}" = { name = "{tanda}" }
+
+# Di luar lingkup uji buta ini. Alasan jujur; sebagian diuji terpisah secara manual.
+[kecuali]
+"POST /message" = "Kirim pesan butuh token APLIKASI (sec appToken), bukan basic-auth pengguna; penanaman pesan diuji terpisah."
+"DELETE /message/[^/]+" = "Butuh pesan tertanam lebih dulu (POST /message pakai token app); diuji terpisah."
+"(POST|DELETE) /application/[^/]+/image" = "Butuh unggah berkas gambar."
+"GET /user" = "Daftar pengguna tingkat-admin."
+"POST /user" = "Pembuatan pengguna tingkat-admin."
+"(GET|POST|DELETE) /user/[^/]+" = "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
+"GET /current/user" = "Akun sendiri."
+"POST /current/user/password" = "Ganti sandi sendiri."
+"GET /plugin" = "Daftar plugin."
+"(GET|POST) /plugin/[^/]+/(config|display|enable|disable)" = "Butuh plugin terpasang."
+"GET /stream" = "Koneksi websocket, bukan objek data."
+"GET /health" = "Tingkat server."
+"GET /version" = "Tingkat server."

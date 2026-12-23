@@ -32,17 +32,18 @@ python pagar.py --basis http://127.0.0.1:1 --spec openapi.json \
 Keluar **kode 1** bila ada salah satu: TEMUAN akses, endpoint tanpa aturan, endpoint **baru** yang belum ada di manifest (`aturan/app.lock`), atau (dengan `--ketat`) endpoint yang **gagal diuji**. Inilah kait gerbang CI: tiap endpoint wajib punya keputusan tertulis — diuji, atau dikecualikan dengan alasan. Peluncur + contoh siap-pakai ada di `target*/` (Vikunja, memos, Gitea; semua lokal, data palsu).
 
 ## Bukti (ringkas — detail di HASIL.md)
-Diuji di **tiga aplikasi nyata dengan tiga model sumber berbeda**, tiap kali dikonfirmasi lewat permintaan mentah independen (ground truth):
+Diuji di **empat aplikasi nyata dengan model sumber berbeda**, tiap kali dikonfirmasi lewat permintaan mentah independen (ground truth):
 
 | App | Model sumber | Hasil |
 |---|---|---|
 | Vikunja 2.1.0 → 2.3.0 | id-datar | **menemukan 2 IDOR nyata** (BOCOR), diam di versi tambalan, 0 alarm palsu |
 | memos 26.11.3 | nama-sumber (buta) | true negative, 0 alarm palsu |
 | Gitea 1.18.0 | owner/repo (buta) | true negative dalam lingkup; lalu **CWE-639** terdeteksi: A menghapus & menyunting komentar privat B lewat id global (BERUBAH), cocok pola Gogs CVE-2026-25120 |
+| Gotify 2.4.0 | ber-owner, auth Basic (buta) | true negative (semua lintas-akun 404 + eskalasi admin 403); bug in-range era (GHSA-3hcj) di luar model (kredensial akun-sendiri) |
 
 Dua **kelas** bug akses terbukti tertangkap di app nyata: tukar-pemilik (Vikunja) dan id-sub-global-di-induk-salah/CWE-639 (Gitea) — dengan logika yang sama, beda hanya pemodelan TOML.
 
-**Cakupan (jujur):** tiap uji sengaja hanya melingkupi sebagian endpoint (18% Vikunja, 13% memos, 2% Gitea tukar-pemilik); sisanya dikecualikan dengan alasan tertulis. Ini **penjaga regresi berlingkup**, bukan pemindai menyeluruh — dan manifest + `--ketat` menjaga lingkup tak menyusut diam-diam. Rincian di [HASIL.md](HASIL.md).
+**Cakupan (jujur):** tiap uji sengaja hanya melingkupi sebagian endpoint (18% Vikunja, 13% memos, 2% Gitea tukar-pemilik, 38% Gotify); sisanya dikecualikan dengan alasan tertulis. Ini **penjaga regresi berlingkup**, bukan pemindai menyeluruh — dan manifest + `--ketat` menjaga lingkup tak menyusut diam-diam. Rincian di [HASIL.md](HASIL.md).
 
 ## Pembanding dengan AI (detail di PEMBANDING-AI.md)
 AI (gpt-6.1-terra) **unggul menemukan & menjelaskan** dari kode fokus, tapi **tak bisa memastikan**, **tidak deterministik** (pada kode tambalan: 5 temuan lalu 1), dan **buta** pada kontrol akses yang tersebar di berkas lain. pagar-akses **membuktikan** tiap temuan, 0 alarm palsu, **0 token/lari**. **Jawaban tesis "efisienkan + otomatiskan":** pakai AI *sekali* untuk bantu menyusun aturan, lalu jalankan konfirmer gratis-deterministik selamanya sebagai gerbang CI.

@@ -1,0 +1,179 @@
+{
+ "ringkas": {
+  "dikecualikan": 20,
+  "teruji": 12
+ },
+ "permintaan": 82,
+ "detik": 0.4,
+ "cakupan": {
+  "total": 32,
+  "teruji": 12,
+  "persen": 38
+ },
+ "temuan": [],
+ "periksa": [],
+ "kunci": [
+  "DELETE /application/{id}",
+  "DELETE /application/{id}/image",
+  "DELETE /application/{id}/message",
+  "DELETE /client/{id}",
+  "DELETE /message",
+  "DELETE /message/{id}",
+  "DELETE /user/{id}",
+  "GET /application",
+  "GET /application/{id}/message",
+  "GET /client",
+  "GET /current/user",
+  "GET /health",
+  "GET /message",
+  "GET /plugin",
+  "GET /plugin/{id}/config",
+  "GET /plugin/{id}/display",
+  "GET /stream",
+  "GET /user",
+  "GET /user/{id}",
+  "GET /version",
+  "POST /application",
+  "POST /application/{id}/image",
+  "POST /client",
+  "POST /current/user/password",
+  "POST /message",
+  "POST /plugin/{id}/config",
+  "POST /plugin/{id}/disable",
+  "POST /plugin/{id}/enable",
+  "POST /user",
+  "POST /user/{id}",
+  "PUT /application/{id}",
+  "PUT /client/{id}"
+ ],
+ "endpoint": {
+  "DELETE /application/{id}/image": [
+   "dikecualikan",
+   "Butuh unggah berkas gambar."
+  ],
+  "POST /application/{id}/image": [
+   "dikecualikan",
+   "Butuh unggah berkas gambar."
+  ],
+  "GET /current/user": [
+   "dikecualikan",
+   "Akun sendiri."
+  ],
+  "POST /current/user/password": [
+   "dikecualikan",
+   "Ganti sandi sendiri."
+  ],
+  "GET /health": [
+   "dikecualikan",
+   "Tingkat server."
+  ],
+  "POST /message": [
+   "dikecualikan",
+   "Kirim pesan butuh token APLIKASI (sec appToken), bukan basic-auth pengguna; penanaman pesan diuji terpisah."
+  ],
+  "DELETE /message/{id}": [
+   "dikecualikan",
+   "Butuh pesan tertanam lebih dulu (POST /message pakai token app); diuji terpisah."
+  ],
+  "GET /plugin": [
+   "dikecualikan",
+   "Daftar plugin."
+  ],
+  "GET /plugin/{id}/config": [
+   "dikecualikan",
+   "Butuh plugin terpasang."
+  ],
+  "POST /plugin/{id}/config": [
+   "dikecualikan",
+   "Butuh plugin terpasang."
+  ],
+  "POST /plugin/{id}/disable": [
+   "dikecualikan",
+   "Butuh plugin terpasang."
+  ],
+  "GET /plugin/{id}/display": [
+   "dikecualikan",
+   "Butuh plugin terpasang."
+  ],
+  "POST /plugin/{id}/enable": [
+   "dikecualikan",
+   "Butuh plugin terpasang."
+  ],
+  "GET /stream": [
+   "dikecualikan",
+   "Koneksi websocket, bukan objek data."
+  ],
+  "GET /user": [
+   "dikecualikan",
+   "Daftar pengguna tingkat-admin."
+  ],
+  "POST /user": [
+   "dikecualikan",
+   "Pembuatan pengguna tingkat-admin."
+  ],
+  "DELETE /user/{id}": [
+   "dikecualikan",
+   "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
+  ],
+  "GET /user/{id}": [
+   "dikecualikan",
+   "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
+  ],
+  "POST /user/{id}": [
+   "dikecualikan",
+   "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
+  ],
+  "GET /version": [
+   "dikecualikan",
+   "Tingkat server."
+  ],
+  "GET /application": [
+   "teruji",
+   ""
+  ],
+  "POST /application": [
+   "teruji",
+   ""
+  ],
+  "DELETE /application/{id}": [
+   "teruji",
+   ""
+  ],
+  "PUT /application/{id}": [
+   "teruji",
+   ""
+  ],
+  "DELETE /application/{id}/message": [
+   "teruji",
+   ""
+  ],
+  "GET /application/{id}/message": [
+   "teruji",
+   ""
+  ],
+  "GET /client": [
+   "teruji",
+   ""
+  ],
+  "POST /client": [
+   "teruji",
+   ""
+  ],
+  "DELETE /client/{id}": [
+   "teruji",
+   ""
+  ],
+  "PUT /client/{id}": [
+   "teruji",
+   ""
+  ],
+  "DELETE /message": [
+   "teruji",
+   ""
+  ],
+  "GET /message": [
+   "teruji",
+   ""
+  ]
+ }
+}
