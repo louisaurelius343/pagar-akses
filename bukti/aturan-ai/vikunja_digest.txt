@@ -1,0 +1,147 @@
+POST /auth/openid/{provider}/callback  body:{code,redirect_url,scope}
+GET /backgrounds/unsplash/image/{image}
+GET /backgrounds/unsplash/image/{image}/thumb
+GET /backgrounds/unsplash/search
+PUT /filters
+GET /filters/{id}
+POST /filters/{id}
+DELETE /filters/{id}
+GET /info
+GET /labels
+PUT /labels  body:{created,created_by,description,hex_color,id,title,updated}
+GET /labels/{id}
+PUT /labels/{id}  body:{created,created_by,description,hex_color,id,title,updated}
+DELETE /labels/{id}
+POST /login  body:{long_token,password,totp_passcode,username}
+GET /migration/microsoft-todo/auth
+POST /migration/microsoft-todo/migrate  body:{code}
+GET /migration/microsoft-todo/status
+POST /migration/ticktick/migrate
+GET /migration/ticktick/status
+GET /migration/todoist/auth
+POST /migration/todoist/migrate  body:{code}
+GET /migration/todoist/status
+GET /migration/trello/auth
+POST /migration/trello/migrate  body:{code}
+GET /migration/trello/status
+POST /migration/vikunja-file/migrate
+GET /migration/vikunja-file/status
+GET /notifications
+POST /notifications
+POST /notifications/{id}
+GET /projects
+PUT /projects  body:{background_blur_hash,background_information,created,description,hex_color,id,identifier,is_archived,is_favorite,max_permission,owner,parent_project_id}
+GET /projects/{id}
+POST /projects/{id}  body:{background_blur_hash,background_information,created,description,hex_color,id,identifier,is_archived,is_favorite,max_permission,owner,parent_project_id}
+DELETE /projects/{id}
+GET /projects/{id}/background
+DELETE /projects/{id}/background
+POST /projects/{id}/backgrounds/unsplash  body:{blur_hash,id,info,thumb,url}
+PUT /projects/{id}/backgrounds/upload
+GET /projects/{id}/projectusers
+PUT /projects/{id}/tasks  body:{assignees,attachments,bucket_id,buckets,comment_count,comments,cover_image_attachment_id,created,created_by,description,done,done_at}
+GET /projects/{id}/teams
+PUT /projects/{id}/teams  body:{created,id,permission,team_id,updated}
+GET /projects/{id}/users
+PUT /projects/{id}/users  body:{created,id,permission,updated,username}
+GET /projects/{id}/views/{view}/buckets
+PUT /projects/{id}/views/{view}/buckets  body:{count,created,created_by,id,limit,position,project_view_id,tasks,title,updated}
+GET /projects/{id}/views/{view}/tasks
+GET /projects/{id}/webhooks
+PUT /projects/{id}/webhooks  body:{basic_auth_password,basic_auth_user,created,created_by,events,id,project_id,secret,target_url,updated}
+POST /projects/{id}/webhooks/{webhookID}
+DELETE /projects/{id}/webhooks/{webhookID}
+PUT /projects/{projectID}/duplicate  body:{duplicated_project,parent_project_id}
+POST /projects/{projectID}/teams/{teamID}  body:{created,id,permission,team_id,updated}
+DELETE /projects/{projectID}/teams/{teamID}
+POST /projects/{projectID}/users/{userID}  body:{created,id,permission,updated,username}
+DELETE /projects/{projectID}/users/{userID}
+POST /projects/{projectID}/views/{view}/buckets/{bucketID}  body:{count,created,created_by,id,limit,position,project_view_id,tasks,title,updated}
+DELETE /projects/{projectID}/views/{view}/buckets/{bucketID}
+GET /projects/{project}/shares
+PUT /projects/{project}/shares  body:{created,hash,id,name,password,permission,shared_by,sharing_type,updated}
+GET /projects/{project}/shares/{share}
+DELETE /projects/{project}/shares/{share}
+GET /projects/{project}/views
+PUT /projects/{project}/views  body:{bucket_configuration,bucket_configuration_mode,created,default_bucket_id,done_bucket_id,filter,id,position,project_id,title,updated,view_kind}
+GET /projects/{project}/views/{id}
+POST /projects/{project}/views/{id}  body:{bucket_configuration,bucket_configuration_mode,created,default_bucket_id,done_bucket_id,filter,id,position,project_id,title,updated,view_kind}
+DELETE /projects/{project}/views/{id}
+POST /projects/{project}/views/{view}/buckets/{bucket}/tasks  body:{bucket,bucket_id,project_view_id,task,task_id}
+POST /register  body:{email,language,password,username}
+GET /routes
+POST /shares/{share}/auth  body:{password}
+PUT /subscriptions/{entity}/{entityID}
+DELETE /subscriptions/{entity}/{entityID}
+GET /tasks
+POST /tasks/bulk  body:{fields,task_ids,tasks,values}
+GET /tasks/{id}
+POST /tasks/{id}  body:{assignees,attachments,bucket_id,buckets,comment_count,comments,cover_image_attachment_id,created,created_by,description,done,done_at}
+DELETE /tasks/{id}
+GET /tasks/{id}/attachments
+PUT /tasks/{id}/attachments
+GET /tasks/{id}/attachments/{attachmentID}
+DELETE /tasks/{id}/attachments/{attachmentID}
+POST /tasks/{id}/position  body:{position,project_view_id,task_id}
+POST /tasks/{projecttask}/read
+GET /tasks/{taskID}/assignees
+PUT /tasks/{taskID}/assignees  body:{created,user_id}
+POST /tasks/{taskID}/assignees/bulk  body:{assignees}
+DELETE /tasks/{taskID}/assignees/{userID}
+GET /tasks/{taskID}/comments
+PUT /tasks/{taskID}/comments  body:{author,comment,created,id,reactions,updated}
+GET /tasks/{taskID}/comments/{commentID}
+POST /tasks/{taskID}/comments/{commentID}
+DELETE /tasks/{taskID}/comments/{commentID}
+POST /tasks/{taskID}/labels/bulk  body:{labels}
+PUT /tasks/{taskID}/relations  body:{created,created_by,other_task_id,relation_kind,task_id}
+DELETE /tasks/{taskID}/relations/{relationKind}/{otherTaskID}  body:{created,created_by,other_task_id,relation_kind,task_id}
+GET /tasks/{task}/labels
+PUT /tasks/{task}/labels  body:{created,label_id}
+DELETE /tasks/{task}/labels/{label}
+GET /teams
+PUT /teams  body:{created,created_by,description,external_id,id,include_public,is_public,members,name,updated}
+GET /teams/{id}
+POST /teams/{id}  body:{created,created_by,description,external_id,id,include_public,is_public,members,name,updated}
+DELETE /teams/{id}
+PUT /teams/{id}/members  body:{admin,created,id,username}
+POST /teams/{id}/members/{userID}/admin
+DELETE /teams/{id}/members/{username}
+PATCH /test/{table}
+GET /tokens
+PUT /tokens  body:{created,expires_at,id,permissions,title,token}
+DELETE /tokens/{tokenID}
+GET /user
+POST /user/confirm  body:{token}
+POST /user/deletion/cancel  body:{password}
+POST /user/deletion/confirm  body:{token}
+POST /user/deletion/request  body:{password}
+GET /user/export
+POST /user/export/download  body:{password}
+POST /user/export/request  body:{password}
+POST /user/logout
+POST /user/password  body:{new_password,old_password}
+POST /user/password/reset  body:{new_password,token}
+POST /user/password/token  body:{email}
+GET /user/settings/avatar
+POST /user/settings/avatar  body:{avatar_provider}
+PUT /user/settings/avatar/upload
+POST /user/settings/email  body:{new_email,password}
+POST /user/settings/general  body:{default_project_id,discoverable_by_email,discoverable_by_name,email_reminders_enabled,extra_settings_links,frontend_settings,language,name,overdue_tasks_reminders_enabled,overdue_tasks_reminders_time,timezone,week_start}
+GET /user/settings/token/caldav
+PUT /user/settings/token/caldav
+DELETE /user/settings/token/caldav/{id}
+GET /user/settings/totp
+POST /user/settings/totp/disable  body:{long_token,password,totp_passcode,username}
+POST /user/settings/totp/enable  body:{passcode}
+POST /user/settings/totp/enroll
+GET /user/settings/totp/qrcode
+GET /user/timezones
+POST /user/token
+POST /user/token/refresh
+GET /users
+GET /webhooks/events
+GET /{kind}/{id}/reactions
+PUT /{kind}/{id}/reactions  body:{created,user,value}
+POST /{kind}/{id}/reactions/delete  body:{created,user,value}
+GET /{username}/avatar

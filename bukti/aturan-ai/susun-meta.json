@@ -1,0 +1,10 @@
+{
+ "usage": {
+  "prompt_tokens": 3607,
+  "completion_tokens": 1616,
+  "cache_read_tokens": 0,
+  "total_tokens": 5223
+ },
+ "detik": 36.0,
+ "panjang_toml": 5250
+}

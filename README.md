@@ -47,6 +47,8 @@ Dua **kelas** bug akses terbukti tertangkap di app nyata: tukar-pemilik (Vikunja
 ## Pembanding dengan AI (detail di PEMBANDING-AI.md)
 AI (gpt-6.1-terra) **unggul menemukan & menjelaskan** dari kode fokus, tapi **tak bisa memastikan**, **tidak deterministik** (pada kode tambalan: 5 temuan lalu 1), dan **buta** pada kontrol akses yang tersebar di berkas lain. pagar-akses **membuktikan** tiap temuan, 0 alarm palsu, **0 token/lari**. **Jawaban tesis "efisienkan + otomatiskan":** pakai AI *sekali* untuk bantu menyusun aturan, lalu jalankan konfirmer gratis-deterministik selamanya sebagai gerbang CI.
 
+**Uji inti tesis itu** (detail di [PEMBANDING-ATURAN-AI.md](PEMBANDING-ATURAN-AI.md)): AI menyusun draf aturan Vikunja dari digest spec — **5.223 token sekali**, lalu **1 baris** koreksi manusia. Hasilnya **jalan, cakupan 27% (vs 18% manual), dan menemukan 3 bug nyata vs 2** (dua di antaranya terlewat aturan manual, diverifikasi ground truth) — tapi melewatkan 1 bug yang perlu pengetahuan semantik, dan meninggalkan 10 PERIKSA + 5 tidak-teruji untuk ditinjau manusia. Kesimpulan: **bukan nol-manusia**, tapi kerja manusia bergeser dari *menulis semua aturan* ke *meninjau draf + mengisi celah* — lalu konfirmer jalan gratis selamanya.
+
 ## Gerbang CI
 `.github/workflows/pagar.yml` menjalankan uji regresi penguji di tiap push/PR, dan memuat templat langkah **gerbang app-nyata** (`--kunci` + `--ketat`): nyalakan app-mu, jalankan `pagar.py`; build gagal bila ada akses tembus, endpoint tanpa aturan, endpoint baru di luar manifest, atau endpoint yang gagal diuji. Jadi setiap endpoint baru wajib punya keputusan akses yang tertulis sebelum bisa masuk — pola `[kecuali]` yang lebar tak bisa menelannya diam-diam.
 
@@ -63,5 +65,5 @@ AI (gpt-6.1-terra) **unggul menemukan & menjelaskan** dari kode fokus, tapi **ta
 | `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
 | `uji/test_pagar.py` | Uji di aplikasi mini: tiap celah harus berbunyi, versi aman harus diam, gerbang harus gagal pada endpoint baru/tak-teruji. |
 | `target*/` | Peluncur + hasil untuk Vikunja / memos / Gitea (lokal, data palsu). |
-| `bukti/` | Probe ground truth + artefak mentah pembanding AI. |
-| `HASIL.md`, `PEMBANDING-AI.md`, `SYARAT-LULUS.md` | Hasil, pembanding AI, kriteria lulus (ditulis sebelum uji). |
+| `bukti/` | Probe ground truth + artefak mentah pembanding AI; `bukti/aturan-ai/` = eksperimen AI-susun-aturan. |
+| `HASIL.md`, `PEMBANDING-AI.md`, `PEMBANDING-ATURAN-AI.md`, `SYARAT-LULUS.md` | Hasil, pembanding AI baca-kode, uji AI-susun-aturan, kriteria lulus (ditulis sebelum uji). |

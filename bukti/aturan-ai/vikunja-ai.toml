@@ -1,0 +1,103 @@
+# DRAF DISUSUN AI (gpt-6.1-terra) dari digest spec + format_aturan.md. 5.223 token, 36 dtk.
+# Keluaran mentah: vikunja-ai-mentah.toml. SATU koreksi manusia di sini:
+#   + baris `awalan = "/api/v1"` (AI mengosongkan [aplikasi]; digest tak memuat basePath).
+# Tidak ada perubahan lain — sisa gap (label tak dimodelkan, 5 tidak-teruji, 10 PERIKSA)
+# sengaja DIBIARKAN agar jujur. Lihat ../../PEMBANDING-ATURAN-AI.md.
+[aplikasi]
+awalan = "/api/v1"
+
+[akun]
+daftar = { op = "POST /register", isi = { username = "{nama}", password = "{sandi}", email = "{nama}@example.com" } }
+masuk = { op = "POST /login", isi = { username = "{nama}", password = "{sandi}" }, token = "token" }
+saya = { op = "GET /user", id = "id" }
+
+[segmen]
+projects = "project"
+tasks = "task"
+comments = "comment"
+labels = "label"
+views = "view"
+buckets = "bucket"
+shares = "share"
+
+[jenis.project]
+buat = "PUT /projects"
+isi = { title = "{acak}", description = "{tanda}" }
+
+[jenis.task]
+buat = "PUT /projects/{project}/tasks"
+isi = { title = "{acak}", description = "{tanda}" }
+
+[jenis.comment]
+buat = "PUT /tasks/{task}/comments"
+isi = { comment = "{tanda}" }
+
+[jenis.label]
+buat = "PUT /labels"
+isi = { title = "{acak}", description = "{tanda}" }
+
+[jenis.view]
+buat = "PUT /projects/{project}/views"
+isi = { title = "{tanda}", view_kind = "kanban", bucket_configuration_mode = "manual" }
+
+[jenis.bucket]
+buat = "PUT /projects/{project}/views/{view}/buckets"
+isi = { title = "{tanda}" }
+
+[jenis.share]
+buat = "PUT /projects/{project}/shares"
+isi = { name = "{tanda}", permission = 0 }
+
+[isi]
+"PUT /labels" = { title = "{acak}", description = "{tanda}" }
+"PUT /labels/{id}" = { title = "{acak}", description = "{tanda}" }
+"PUT /projects" = { title = "{acak}", description = "{tanda}" }
+"POST /projects/{id}" = { title = "{acak}", description = "{tanda}" }
+"PUT /projects/{id}/tasks" = { title = "{acak}", description = "{tanda}" }
+"PUT /projects/{id}/views/{view}/buckets" = { title = "{tanda}" }
+"PUT /projects/{projectID}/duplicate" = {}
+"POST /projects/{projectID}/views/{view}/buckets/{bucketID}" = { title = "{tanda}" }
+"PUT /projects/{project}/shares" = { name = "{tanda}", permission = 0 }
+"PUT /projects/{project}/views" = { title = "{tanda}", view_kind = "kanban", bucket_configuration_mode = "manual" }
+"POST /projects/{project}/views/{id}" = { title = "{tanda}", view_kind = "kanban", bucket_configuration_mode = "manual" }
+"POST /projects/{project}/views/{view}/buckets/{bucket}/tasks" = { task_id = "{task}", bucket_id = "{bucket}", project_view_id = "{view}" }
+"POST /tasks/bulk" = { task_ids = ["{task}"], fields = ["description"], values = { description = "{tanda}" } }
+"POST /tasks/{id}" = { description = "{tanda}" }
+"POST /tasks/{id}/position" = { position = 100, project_view_id = "{view}", task_id = "{task}" }
+"POST /tasks/{projecttask}/read" = {}
+"PUT /tasks/{taskID}/comments" = { comment = "{tanda}" }
+"POST /tasks/{taskID}/comments/{commentID}" = { comment = "{tanda}" }
+"POST /tasks/{taskID}/labels/bulk" = { labels = [{ label_id = "{label}" }] }
+"PUT /tasks/{taskID}/relations" = { other_task_id = "{task}", relation_kind = "related" }
+"PUT /tasks/{task}/labels" = { label_id = "{label}" }
+
+[kecuali]
+"POST /(register|login)" = "Pintu masuk untuk menyiapkan akun."
+"POST /auth/openid/[^/]+/callback" = "Memerlukan penyedia OIDC eksternal."
+"GET /backgrounds/unsplash/.*" = "Memerlukan layanan Unsplash eksternal."
+".* /filters(?:/.*)?" = "Filter tersimpan tidak dimodelkan."
+"GET /info" = "Informasi tingkat server."
+".* /migration/.*" = "Migrasi memerlukan penyedia, kredensial, atau berkas eksternal."
+".* /notifications(?:/.*)?" = "Notifikasi tersimpan memerlukan pemicu dan keadaan tambahan yang tidak dimodelkan."
+"GET /projects/[^/]+/background" = "Memerlukan latar yang telah dipasang melalui sumber eksternal atau unggahan."
+"DELETE /projects/[^/]+/background" = "Memerlukan latar yang telah dipasang melalui sumber eksternal atau unggahan."
+"POST /projects/[^/]+/backgrounds/unsplash" = "Memerlukan gambar Unsplash eksternal."
+"PUT /projects/[^/]+/backgrounds/upload" = "Memerlukan unggahan berkas latar."
+"GET /projects/[^/]+/(projectusers|teams|users)" = "Daftar berbagi memerlukan relasi tim atau pengguna lain."
+"PUT /projects/[^/]+/(teams|users)" = "Memerlukan tim atau pengguna lain untuk berbagi."
+".* /projects/[^/]+/(teams|users)/[^/]+" = "Memerlukan relasi tim atau pengguna lain yang sudah ada."
+".* /projects/[^/]+/webhooks(?:/.*)?" = "Webhook tersimpan dan tujuan eksternalnya tidak dimodelkan."
+"GET /routes" = "Daftar rute tingkat server."
+"POST /shares/[^/]+/auth" = "Autentikasi tautan berbagi bukan aksi atas data pemilik yang sudah diautentikasi."
+".* /subscriptions/.*" = "Langganan tersimpan dan jenis entitasnya tidak dimodelkan."
+".* /tasks/[^/]+/attachments(?:/.*)?" = "Lampiran memerlukan unggahan berkas yang tidak dimodelkan."
+".* /tasks/[^/]+/assignees(?:/.*)?" = "Penugasan memerlukan relasi pengguna yang tidak dimodelkan."
+"DELETE /tasks/[^/]+/relations/[^/]+/[^/]+" = "Ruas id tugas lain mengikuti jenis relasi dinamis dan tidak dapat dipetakan oleh aturan segmen."
+".* /teams(?:/.*)?" = "Tim dan keanggotaan pengguna lain tidak dimodelkan."
+"PATCH /test/[^/]+" = "Endpoint uji tingkat server, bukan data per-pemilik."
+".* /tokens(?:/.*)?" = "Token tersimpan tidak dimodelkan."
+".* /user(?:/.*)?" = "Endpoint akun sendiri."
+"GET /users" = "Pencarian pengguna."
+"GET /webhooks/events" = "Daftar statis jenis peristiwa webhook."
+".* /[^/]+/[^/]+/reactions(?:/delete)?" = "Jenis entitas reaksi dinamis tidak dapat dipetakan dengan aturan segmen yang tersedia."
+"GET /[^/]+/avatar" = "Avatar pengguna berdasarkan nama bukan objek privat yang dimodelkan."
