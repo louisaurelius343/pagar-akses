@@ -189,6 +189,7 @@ class Penguji:
         self.akun, self.temuan, self.periksa = {}, [], []
         self.hasil = collections.OrderedDict()
         self.operasi = []
+        self.kunci_semua = []  # semua endpoint di spec (setelah gabung) -> dasar manifest/gerbang
         kecuali = aturan.get("kecuali", {})
         gabung = aturan.get("gabung", [])  # satukan ruas path, mis. {owner}/{repo} -> {repo}="owner/nama"
         jalan = {}
@@ -201,6 +202,7 @@ class Penguji:
                 if m.lower() not in METODE:
                     continue
                 kunci = f"{m.upper()} {path}"
+                self.kunci_semua.append(kunci)
                 alasan = next((a for pola, a in kecuali.items() if re.fullmatch(pola, kunci)), None)
                 if alasan:
                     self.hasil[kunci] = ("dikecualikan", alasan)
@@ -384,14 +386,22 @@ class Penguji:
 
     def laporan(self):
         jml = collections.Counter(s for s, _ in self.hasil.values())
+        total = len(self.kunci_semua)
+        teruji = jml.get("teruji", 0)
         return {"ringkas": dict(jml), "permintaan": self.klien.jumlah, "detik": round(self.detik, 1),
+                "cakupan": {"total": total, "teruji": teruji,
+                            "persen": round(100 * teruji / total) if total else 0},
                 "temuan": self.temuan, "periksa": self.periksa,
+                "kunci": sorted(self.kunci_semua),
                 "endpoint": {k: list(v) for k, v in self.hasil.items()}}
 
 
 def cetak(lap):
+    c = lap.get("cakupan", {})
     print(f"{lap['permintaan']} permintaan, {lap['detik']} detik | " +
           ", ".join(f"{k}: {v}" for k, v in lap["ringkas"].items()))
+    if c:
+        print(f"cakupan: diuji {c['teruji']}/{c['total']} endpoint ({c['persen']}%); sisanya dikecualikan/tidak teruji")
     for judul, isi in (("TEMUAN", lap["temuan"]), ("PERIKSA", lap["periksa"])):
         print(f"\n{judul}: {len(isi)}")
         for t in isi:
@@ -402,23 +412,60 @@ def cetak(lap):
         print(f"  [{s}] {k}: {a}")
 
 
+def gerbang(lap, kunci_file=None, ketat=False):
+    """Kembalikan daftar alasan build harus gagal. kunci_file = manifest endpoint yang disetujui.
+
+    Tanpa --ketat: gagal bila ada TEMUAN atau endpoint TANPA ATURAN.
+    Dengan --ketat: juga gagal bila ada endpoint BARU (tak ada di manifest) atau TIDAK TERUJI
+    -> setiap endpoint di spec wajib punya keputusan tertulis: diuji, atau dikecualikan dengan alasan."""
+    sebab = []
+    if lap["temuan"]:
+        sebab.append(f"{len(lap['temuan'])} TEMUAN akses")
+    tanpa = [k for k, v in lap["endpoint"].items() if v[0] == "TANPA ATURAN"]
+    if tanpa:
+        sebab.append(f"{len(tanpa)} endpoint TANPA ATURAN: {', '.join(tanpa[:5])}" + (" ..." if len(tanpa) > 5 else ""))
+    if kunci_file:
+        disetujui = set(json.load(open(kunci_file, encoding="utf-8")))
+        baru = [k for k in lap["kunci"] if k not in disetujui]
+        if baru:
+            sebab.append(f"{len(baru)} endpoint BARU (tak ada di manifest): {', '.join(baru[:5])}"
+                         + (" ..." if len(baru) > 5 else ""))
+    if ketat:
+        tt = [k for k, v in lap["endpoint"].items() if v[0] == "tidak teruji"]
+        if tt:
+            sebab.append(f"{len(tt)} endpoint TIDAK TERUJI (kecualikan dgn alasan atau perbaiki): "
+                         f"{', '.join(tt[:5])}" + (" ..." if len(tt) > 5 else ""))
+    return sebab
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--basis", required=True)
     p.add_argument("--spec", required=True)
     p.add_argument("--aturan", required=True)
     p.add_argument("--json")
+    p.add_argument("--kunci-keluar", dest="kunci_keluar", help="tulis manifest endpoint spec ke berkas, lalu keluar")
+    p.add_argument("--kunci", help="manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang")
+    p.add_argument("--ketat", action="store_true", help="gerbang CI ketat: endpoint baru & tidak teruji juga gagal")
     a = p.parse_args()
     if urllib.parse.urlsplit(a.basis).hostname not in ("127.0.0.1", "localhost", "::1"):
         sys.exit("Ditolak: penguji ini menulis dan menghapus data, jadi hanya boleh ke laptop sendiri.")
     u = Penguji(a.basis, json.load(open(a.spec, encoding="utf-8")), tomllib.load(open(a.aturan, "rb")))
+    if a.kunci_keluar:  # tulis manifest tanpa menjalankan uji
+        json.dump(sorted(u.kunci_semua), open(a.kunci_keluar, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+        print(f"manifest: {len(u.kunci_semua)} endpoint -> {a.kunci_keluar}")
+        return
     u.jalan()
     lap = u.laporan()
     if a.json:
         json.dump(lap, open(a.json, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     cetak(lap)
-    gagal = lap["temuan"] or any(v[0] == "TANPA ATURAN" for v in lap["endpoint"].values())
-    sys.exit(1 if gagal else 0)
+    sebab = gerbang(lap, a.kunci, a.ketat)
+    if sebab:
+        print("\nGERBANG GAGAL:")
+        for s in sebab:
+            print("  - " + s)
+    sys.exit(1 if sebab else 0)
 
 
 if __name__ == "__main__":

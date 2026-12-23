@@ -1,0 +1,12 @@
+{
+ "run": 2,
+ "label": "gitea-fixed",
+ "usage": {
+  "prompt_tokens": 5853,
+  "completion_tokens": 207,
+  "cache_read_tokens": 0,
+  "total_tokens": 6060
+ },
+ "detik": 5.7,
+ "jawaban": "[\n  {\n    \"func\": \"ListIssueCommentsAndTimeline\",\n    \"endpoint\": \"GET /repos/{owner}/{repo}/issues/{index}/timeline\",\n    \"flaw\": \"The handler returns an issue or pull request's timeline without checking whether the requester can read the corresponding repository unit.\",\n    \"exploit\": \"A user who can access the repository but lacks permission to read its issues or pull requests can request a known index in the restricted unit and obtain its comments and timeline events.\"\n  }\n]"
+}

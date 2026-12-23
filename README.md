@@ -21,9 +21,15 @@ Broken Access Control adalah **#1 OWASP**: "A bisa membaca/mengubah data B". Bug
 
 ## Pakai
 ```
-python pagar.py --basis http://127.0.0.1:PORT --spec openapi.json --aturan aturan/app.toml --json hasil.json
+# gerbang (keluar kode 1 bila ada masalah akses / lingkup menyusut)
+python pagar.py --basis http://127.0.0.1:PORT --spec openapi.json \
+    --aturan aturan/app.toml --kunci aturan/app.lock --ketat --json hasil.json
+
+# saat sengaja menambah/mengubah endpoint: perbarui manifest
+python pagar.py --basis http://127.0.0.1:1 --spec openapi.json \
+    --aturan aturan/app.toml --kunci-keluar aturan/app.lock
 ```
-Keluar **kode 1** bila ada TEMUAN **atau** ada endpoint di spec yang belum punya aturan (**TANPA ATURAN**) — inilah kait gerbang CI. Peluncur + contoh siap-pakai ada di `target*/` (Vikunja, memos, Gitea; semua lokal, data palsu).
+Keluar **kode 1** bila ada salah satu: TEMUAN akses, endpoint tanpa aturan, endpoint **baru** yang belum ada di manifest (`aturan/app.lock`), atau (dengan `--ketat`) endpoint yang **gagal diuji**. Inilah kait gerbang CI: tiap endpoint wajib punya keputusan tertulis — diuji, atau dikecualikan dengan alasan. Peluncur + contoh siap-pakai ada di `target*/` (Vikunja, memos, Gitea; semua lokal, data palsu).
 
 ## Bukti (ringkas — detail di HASIL.md)
 Diuji di **tiga aplikasi nyata dengan tiga model sumber berbeda**, tiap kali dikonfirmasi lewat permintaan mentah independen (ground truth):
@@ -36,11 +42,13 @@ Diuji di **tiga aplikasi nyata dengan tiga model sumber berbeda**, tiap kali dik
 
 Dua **kelas** bug akses terbukti tertangkap di app nyata: tukar-pemilik (Vikunja) dan id-sub-global-di-induk-salah/CWE-639 (Gitea) — dengan logika yang sama, beda hanya pemodelan TOML.
 
+**Cakupan (jujur):** tiap uji sengaja hanya melingkupi sebagian endpoint (18% Vikunja, 13% memos, 2% Gitea tukar-pemilik); sisanya dikecualikan dengan alasan tertulis. Ini **penjaga regresi berlingkup**, bukan pemindai menyeluruh — dan manifest + `--ketat` menjaga lingkup tak menyusut diam-diam. Rincian di [HASIL.md](HASIL.md).
+
 ## Pembanding dengan AI (detail di PEMBANDING-AI.md)
 AI (gpt-6.1-terra) **unggul menemukan & menjelaskan** dari kode fokus, tapi **tak bisa memastikan**, **tidak deterministik** (pada kode tambalan: 5 temuan lalu 1), dan **buta** pada kontrol akses yang tersebar di berkas lain. pagar-akses **membuktikan** tiap temuan, 0 alarm palsu, **0 token/lari**. **Jawaban tesis "efisienkan + otomatiskan":** pakai AI *sekali* untuk bantu menyusun aturan, lalu jalankan konfirmer gratis-deterministik selamanya sebagai gerbang CI.
 
 ## Gerbang CI
-`.github/workflows/pagar.yml` menjalankan uji regresi penguji di tiap push/PR, dan memuat templat langkah **gerbang app-nyata**: nyalakan app-mu, jalankan `pagar.py`; build gagal bila ada akses tembus **atau** endpoint baru tanpa aturan. Jadi setiap endpoint baru wajib punya keputusan akses yang tertulis sebelum bisa masuk.
+`.github/workflows/pagar.yml` menjalankan uji regresi penguji di tiap push/PR, dan memuat templat langkah **gerbang app-nyata** (`--kunci` + `--ketat`): nyalakan app-mu, jalankan `pagar.py`; build gagal bila ada akses tembus, endpoint tanpa aturan, endpoint baru di luar manifest, atau endpoint yang gagal diuji. Jadi setiap endpoint baru wajib punya keputusan akses yang tertulis sebelum bisa masuk — pola `[kecuali]` yang lebar tak bisa menelannya diam-diam.
 
 ## Batas jujur
 - Hanya menemukan yang **dilingkupi/dimodelkan** — bukan pemindai ajaib.
@@ -52,6 +60,8 @@ AI (gpt-6.1-terra) **unggul menemukan & menjelaskan** dari kode fokus, tapi **ta
 |---|---|
 | `pagar.py` | Penguji, tak mengenal aplikasi. |
 | `aturan/*.toml` | Aturan per-aplikasi (satu-satunya yang khusus-app). |
-| `uji/test_pagar.py` | Uji di aplikasi mini: tiap celah harus berbunyi, versi aman harus diam. |
+| `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
+| `uji/test_pagar.py` | Uji di aplikasi mini: tiap celah harus berbunyi, versi aman harus diam, gerbang harus gagal pada endpoint baru/tak-teruji. |
 | `target*/` | Peluncur + hasil untuk Vikunja / memos / Gitea (lokal, data palsu). |
+| `bukti/` | Probe ground truth + artefak mentah pembanding AI. |
 | `HASIL.md`, `PEMBANDING-AI.md`, `SYARAT-LULUS.md` | Hasil, pembanding AI, kriteria lulus (ditulis sebelum uji). |

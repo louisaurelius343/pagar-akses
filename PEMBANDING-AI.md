@@ -24,16 +24,16 @@ Di sinilah kelemahannya muncul. **Tidak stabil:** Run 1 = **5** temuan, Run 2 = 
 | Menemukan bug nyata (1.18.0) | Ya (4 fungsi, termasuk deprecated) | Ya (PATCH+DELETE; deprecated tak dilingkupi) |
 | Alarm palsu di file rentan | 0 | 0 |
 | Perilaku di kode **tambalan** | **tidak stabil** (5 lalu 1), klaim spekulatif tak terkonfirmasi | **diam** (tak ada perubahan teramati → tak ada BERUBAH) — terbukti empiris di Vikunja 2.1→2.3 |
-| Determinisme | tidak (5 vs 1 di file tambalan) | ya (bit-identik tiap lari) |
+| Determinisme | tidak (5 vs 1 di file tambalan) | ya secara konstruksi — tak ada keacakan di keputusan lolos/gagal (penanda `{acak}` hanya untuk keunikan, tak memengaruhi hasil); keseragaman byte lintas-lari belum diukur formal |
 | Konfirmasi temuan | **tidak** — inferensi; tiap temuan = klaim yang perlu triase | **ya** — benar-benar menghapus/menyunting data korban lalu mengukur efeknya |
 | Melihat kontrol lintas-berkas (middleware) | tidak (hanya teks dalam konteks) | tak relevan — menguji perilaku, bukan tahu di mana ceknya |
-| Token per lari | ~5–6k untuk **satu** berkas (ratusan berkas handler untuk satu app → ratusan ribu–jutaan token tiap review ulang) | **0** |
+| Token per lari | ~5–6k untuk **satu** berkas; handler API Gitea ≈ 92 berkas ≈ 674 KB ≈ **~200 rb token** untuk ditinjau sekaligus tiap review ulang (perkiraan dari ukuran sumber, bukan diukur end-to-end) | **0** |
 | Waktu per lari | ~6–16 dtk/berkas | ~7 dtk seluruh app (lingkup) |
 | Prasyarat | kode sumber + manusia memilih berkas yang tepat | app hidup + aturan (AI boleh bantu susun, sekali) + pemodelan jenis |
 | Cakupan | apa pun yang ada di konteks (bisa lintas-berkas bila dimuat) | hanya yang dilingkupi/dimodelkan |
 
 ## Kesimpulan jujur
-1. **AI bagus menemukan kandidat** dari kode, kadang lebih lengkap dari uji dinamis berlingkup (ia menandai rute deprecated & sudut timeline). Untuk penemuan awal & penjelasan root-cause, AI kuat.
+1. **AI bagus menemukan kandidat** dari kode, kadang lebih lengkap dari uji dinamis berlingkup (ia menandai rute deprecated — benar — dan satu sudut timeline — tak terkonfirmasi). Untuk penemuan awal & penjelasan root-cause, AI kuat.
 2. **AI tak bisa memastikan dan tidak deterministik.** Pada kode yang sudah aman ia tetap mengeluarkan temuan, berubah-ubah antar lari, dan buta pada kontrol yang ada di berkas lain. Tiap temuan AI adalah **klaim yang menuntut verifikasi** — biaya & risiko bila dipakai sebagai gerbang.
 3. **pagar-akses menukar cakupan dengan kepastian + biaya teramortisasi.** Ia hanya menemukan yang dilingkupi, tapi tiap temuan **terbukti** (nol FP secara konstruksi), **deterministik**, **0 token/lari** → ideal sebagai **gerbang regresi CI** yang jalan tiap commit.
 4. **Keduanya komplementer — dan itulah jawaban tesis.** Cara efisien: pakai AI **sekali** untuk membantu menyusun aturan (penemuan + draf), lalu jalankan konfirmer **gratis, deterministik, tanpa-FP** selamanya. Bukan memanggil AI (berbiaya token, perlu triase, tak stabil) pada tiap commit.
@@ -43,3 +43,5 @@ Di sinilah kelemahannya muncul. **Tidak stabil:** Run 1 = **5** temuan, Run 2 = 
 - Harga dolar Holver tak dipakai (tak diketahui); biaya diukur dalam **token**, yang nol untuk pagar-akses tiap lari.
 - pagar-akses pada versi tambalan Gitea 1.22.0 **tidak dijalankan** (perlu unduh 188 MB); sifat "diam pada tambalan" sudah terbukti empiris pada Vikunja 2.1.0→2.3.0.
 - Satu model AI (gpt-6.1-terra); model lain bisa beda.
+- **Biaya menyusun aturan tak diukur.** "0 token/lari" hanya berlaku untuk **tiap lari uji**, bukan untuk kerja satu kali menulis aturan + memodelkan jenis (yang bisa dibantu AI). Klaim efisiensi di sini soal biaya teramortisasi di CI, bukan biaya nol total.
+- AI diberi **satu berkas yang sudah dipilihkan manusia** dan memang memuat bug — kondisi terbaiknya. Angka cakupan pagar-akses (lihat HASIL.md) rendah; kedua sisi diukur pada ujung yang berbeda, jadi tabel ini soal **sifat**, bukan skor menang-kalah.

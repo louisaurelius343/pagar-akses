@@ -1,0 +1,12 @@
+{
+ "run": 2,
+ "model": "gpt-6.1-terra",
+ "usage": {
+  "prompt_tokens": 5291,
+  "completion_tokens": 370,
+  "cache_read_tokens": 0,
+  "total_tokens": 5661
+ },
+ "detik": 9.2,
+ "jawaban": "[\n  {\n    \"func\": \"DeleteIssueComment\",\n    \"endpoint\": \"DELETE /repos/{owner}/{repo}/issues/comments/{id}\",\n    \"flaw\": \"The handler authorizes repository administrators using the repository in the request path without verifying that the comment belongs to that repository.\",\n    \"exploit\": \"An administrator of one repository can supply that repository in the path and the ID of another user's comment in a different repository to delete it.\"\n  },\n  {\n    \"func\": \"DeleteIssueCommentDeprecated\",\n    \"endpoint\": \"DELETE /repos/{owner}/{repo}/issues/{index}/comments/{id}\",\n    \"flaw\": \"The shared deletion helper authorizes against the path repository without verifying that the comment belongs to it.\",\n    \"exploit\": \"An administrator of one repository can use its path with a comment ID from another repository to delete another user's comment.\"\n  },\n  {\n    \"func\": \"EditIssueComment\",\n    \"endpoint\": \"PATCH /repos/{owner}/{repo}/issues/comments/{id}\",\n    \"flaw\": \"The handler authorizes repository administrators using the repository in the request path without verifying that the comment belongs to that repository.\",\n    \"exploit\": \"An administrator of one repository can supply that repository in the path and an editable comment ID from another repository to replace another user's comment content.\"\n  },\n  {\n    \"func\": \"EditIssueCommentDeprecated\",\n    \"endpoint\": \"PATCH /repos/{owner}/{repo}/issues/{index}/comments/{id}\",\n    \"flaw\": \"The shared editing helper authorizes against the path repository without verifying that the comment belongs to it.\",\n    \"exploit\": \"An administrator of one repository can use its path with an editable comment ID from another repository to replace another user's comment content.\"\n  }\n]"
+}

@@ -19,9 +19,15 @@ jobs:
 
   # ----------------------------------------------------------------------------
   # Templat gerbang akses untuk APP SENDIRI. Jadikan langkah di pipeline app-mu:
-  # nyalakan app (localhost, data palsu), lalu jalankan pagar.py. Build GAGAL
-  # (keluar kode 1) bila ada akses tembus ATAU endpoint baru tanpa aturan
-  # (TANPA ATURAN) -> tiap endpoint baru wajib punya keputusan akses tertulis.
+  # nyalakan app (localhost, data palsu), lalu jalankan pagar.py dengan --ketat.
+  # Build GAGAL (keluar kode 1) bila ada salah satu: akses tembus (TEMUAN),
+  # endpoint tanpa aturan, endpoint BARU yang belum ada di manifest (aturan/app.lock),
+  # atau endpoint yang gagal diuji (tidak teruji). Jadi tiap endpoint di spec wajib
+  # punya keputusan tertulis: diuji, atau dikecualikan dengan alasan.
+  #
+  # Perbarui manifest saat sengaja menambah/mengubah endpoint:
+  #   python pagar.py --basis http://127.0.0.1:1 --spec openapi.json \
+  #       --aturan aturan/app.toml --kunci-keluar aturan/app.lock
   #
   # gerbang:
   #   runs-on: ubuntu-latest
@@ -36,12 +42,14 @@ jobs:
   #         npx wait-on http://127.0.0.1:PORT/healthz
   #     - name: Ambil spesifikasi API
   #       run: curl -fsS http://127.0.0.1:PORT/openapi.json -o openapi.json
-  #     - name: Gerbang akses (gagal bila bocor / endpoint tanpa aturan)
+  #     - name: Gerbang akses ketat
   #       run: |
   #         python pagar.py \
   #           --basis http://127.0.0.1:PORT \
   #           --spec openapi.json \
   #           --aturan aturan/app.toml \
+  #           --kunci aturan/app.lock \
+  #           --ketat \
   #           --json hasil.json
   #     - uses: actions/upload-artifact@v4
   #       if: always()

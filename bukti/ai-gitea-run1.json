@@ -1,0 +1,12 @@
+{
+ "run": 1,
+ "model": "gpt-6.1-terra",
+ "usage": {
+  "prompt_tokens": 5291,
+  "completion_tokens": 398,
+  "cache_read_tokens": 0,
+  "total_tokens": 5689
+ },
+ "detik": 8.6,
+ "jawaban": "[\n  {\n    \"func\": \"DeleteIssueComment\",\n    \"endpoint\": \"DELETE /repos/{owner}/{repo}/issues/comments/{id}\",\n    \"flaw\": \"The shared deletion helper checks admin rights on the repository in the URL without verifying that the target comment belongs to that repository.\",\n    \"exploit\": \"A user who administers one repository supplies its path and the ID of another repository's comment to delete that comment.\"\n  },\n  {\n    \"func\": \"DeleteIssueCommentDeprecated\",\n    \"endpoint\": \"DELETE /repos/{owner}/{repo}/issues/{index}/comments/{id}\",\n    \"flaw\": \"The shared deletion helper checks admin rights on the repository in the URL without verifying that the target comment belongs to that repository.\",\n    \"exploit\": \"A user who administers one repository supplies its path and the ID of another repository's comment to delete that comment; the issue index is ignored.\"\n  },\n  {\n    \"func\": \"EditIssueComment\",\n    \"endpoint\": \"PATCH /repos/{owner}/{repo}/issues/comments/{id}\",\n    \"flaw\": \"The shared editing helper checks admin rights on the repository in the URL without verifying that the target comment belongs to that repository.\",\n    \"exploit\": \"A user who administers one repository supplies its path and the ID of another repository's comment, review, or code comment to replace its content.\"\n  },\n  {\n    \"func\": \"EditIssueCommentDeprecated\",\n    \"endpoint\": \"PATCH /repos/{owner}/{repo}/issues/{index}/comments/{id}\",\n    \"flaw\": \"The shared editing helper checks admin rights on the repository in the URL without verifying that the target comment belongs to that repository.\",\n    \"exploit\": \"A user who administers one repository supplies its path and the ID of another repository's comment, review, or code comment to replace its content; the issue index is ignored.\"\n  }\n]"
+}

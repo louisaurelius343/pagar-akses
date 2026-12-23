@@ -3,7 +3,18 @@
 Tanggal: 23 Desember 2026. Dinilai terhadap [SYARAT-LULUS.md](SYARAT-LULUS.md), yang ditulis sebelum penguji dibuat.
 
 ## Ringkas
-Penguji aturan + coba-semua-kombinasi, **tanpa AI saat berjalan**, menemukan setiap celah "A mengakses data B" yang benar-benar hidup di Vikunja v2.1.0, diam di v2.3.0 yang sudah diperbaiki, dan tidak mengarang satu temuan pun. Satu kasus ambigu ditandai PERIKSA (bukan temuan) — tepat seperti maksud desain.
+Penguji aturan + coba-semua-kombinasi, **tanpa AI saat berjalan**, menemukan **kedua** celah "A mengakses data B" yang benar-benar bisa ditembus di Vikunja v2.1.0 **pada endpoint yang dilingkupinya**, diam di v2.3.0 yang sudah diperbaiki, dan tidak memunculkan satu alarm palsu pun. Satu kasus ambigu ditandai PERIKSA (bukan temuan) — tepat seperti maksud desain.
+
+## Cakupan (jujur, penting)
+Tiap uji hanya **melingkupi sebagian endpoint**, sisanya sengaja dikecualikan dengan alasan di berkas aturan:
+
+| App | Endpoint diuji | Total di spec | Cakupan |
+|---|---|---|---|
+| Vikunja 2.1.0 | 26 | 147 | 18% |
+| memos 26.11.3 | 12 | 95 | 13% |
+| Gitea 1.18.0 (tukar-pemilik) | 6 | 309 | 2% |
+
+Angka ini **disengaja, bukan kelemahan tersembunyi**: alat ini **penjaga regresi akses berlingkup**, bukan pemindai menyeluruh. Yang membuatnya jujur adalah gerbang: sejak 23 Des ada **manifest** (`aturan/*.lock`) + mode `--ketat`, sehingga endpoint **baru** (tak ada di manifest) atau **gagal diuji** menggagalkan build — lingkup tak bisa menyusut diam-diam, dan tiap endpoint wajib punya keputusan tertulis (diuji, atau dikecualikan dengan alasan). Tanpa itu, pola `[kecuali]` yang lebar bisa menelan endpoint baru tanpa suara.
 
 ## Koreksi atas premis
 SYARAT-LULUS menduga 5 celah hidup di v2.1.0, dari membaca rentang versi di advisory. **Pembuktian langsung (permintaan mentah, `target/buktikan.py`) menunjukkan hanya 2 yang benar-benar bisa ditembus di v2.1.0:**
@@ -123,7 +134,9 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 | `target/jalankan.py` | Menyalakan + menguji + menyimpan hasil. |
 | `target/buktikan.py` | Verifikasi independen Vikunja dengan permintaan mentah (ground truth). |
 | `aturan/memos.toml` | Aturan memos, ditulis buta dari spec. |
-| `target-memos/` | Peluncur memos, hasil, dan probe ground truth (`memos_gt.py` di scratchpad). |
+| `target-memos/` | Peluncur memos, hasil; probe ground truth di `bukti/memos_gt.py`. |
 | `aturan/gitea.toml` | Aturan Gitea (auth Basic, akun pra-sedia, gabung owner/repo, komentar id-global), dari spec. |
-| `target-gitea/` | Peluncur Gitea (CLI app.ini + 3 akun), hasil, swagger; probe `gitea_gt.py`/`gitea_cmt.py` di scratchpad. |
+| `target-gitea/` | Peluncur Gitea (CLI app.ini + 3 akun), hasil, swagger; probe ground truth di `bukti/gitea_gt.py`/`gitea_cmt.py`. |
+| `bukti/` | Probe ground truth + artefak mentah pembanding AI (lihat `bukti/README.md`). |
+| `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
 | `PEMBANDING-AI.md` | Perbandingan AI-baca-kode (gpt-6.1-terra) vs pagar-akses, dengan ground truth. |

@@ -1,0 +1,12 @@
+{
+ "run": 1,
+ "label": "gitea-fixed",
+ "usage": {
+  "prompt_tokens": 5853,
+  "completion_tokens": 606,
+  "cache_read_tokens": 0,
+  "total_tokens": 6459
+ },
+ "detik": 15.9,
+ "jawaban": "[\n  {\n    \"func\": \"ListIssueCommentsAndTimeline\",\n    \"endpoint\": \"GET /repos/{owner}/{repo}/issues/{index}/timeline\",\n    \"flaw\": \"The handler loads and returns an issue or pull request's timeline without checking whether the caller can read that issue type.\",\n    \"exploit\": \"A user who can reach the repository but lacks access to its issues or pull requests requests a known or guessed index and reads its comments and events.\"\n  },\n  {\n    \"func\": \"EditIssueComment\",\n    \"endpoint\": \"PATCH /repos/{owner}/{repo}/issues/comments/{id}\",\n    \"flaw\": \"The shared edit helper permits a comment's author to edit it without checking whether the author can still read the associated issue or pull request.\",\n    \"exploit\": \"A user who retains repository access but has lost access to the relevant issue type submits the ID of their previously authored comment and changes it.\"\n  },\n  {\n    \"func\": \"EditIssueCommentDeprecated\",\n    \"endpoint\": \"PATCH /repos/{owner}/{repo}/issues/{index}/comments/{id}\",\n    \"flaw\": \"The shared edit helper permits a comment's author to edit it without checking whether the author can still read the associated issue or pull request.\",\n    \"exploit\": \"A user who retains repository access but has lost access to the relevant issue type submits the ID of their previously authored comment and changes it.\"\n  },\n  {\n    \"func\": \"DeleteIssueComment\",\n    \"endpoint\": \"DELETE /repos/{owner}/{repo}/issues/comments/{id}\",\n    \"flaw\": \"The shared delete helper permits a comment's author to delete it without checking whether the author can still read the associated issue or pull request.\",\n    \"exploit\": \"A user who retains repository access but has lost access to the relevant issue type submits the ID of their previously authored comment and deletes it.\"\n  },\n  {\n    \"func\": \"DeleteIssueCommentDeprecated\",\n    \"endpoint\": \"DELETE /repos/{owner}/{repo}/issues/{index}/comments/{id}\",\n    \"flaw\": \"The shared delete helper permits a comment's author to delete it without checking whether the author can still read the associated issue or pull request.\",\n    \"exploit\": \"A user who retains repository access but has lost access to the relevant issue type submits the ID of their previously authored comment and deletes it.\"\n  }\n]"
+}

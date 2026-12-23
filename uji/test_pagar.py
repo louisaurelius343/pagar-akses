@@ -1,5 +1,5 @@
 """Uji penguji di aplikasi mini: setiap celah harus berbunyi, versi aman harus diam."""
-import json, pathlib, re, sys, threading, tomllib, unittest
+import json, os, pathlib, re, sys, tempfile, threading, tomllib, unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -162,6 +162,35 @@ class Uji(unittest.TestCase):
     def test_endpoint_baru_tanpa_aturan_dilaporkan(self):
         lap = periksa(spec={"paths": {**SPEC["paths"], "/rahasia/{x}": {"get": {}}}})
         self.assertEqual(lap["endpoint"]["GET /rahasia/{x}"][0], "TANPA ATURAN")
+
+    def manifest(self, kunci):
+        f = tempfile.NamedTemporaryFile("w", suffix=".lock", delete=False, encoding="utf-8")
+        json.dump(sorted(kunci), f); f.close()
+        self.addCleanup(os.unlink, f.name)
+        return f.name
+
+    def test_gerbang_lolos_saat_bersih(self):
+        lap = periksa()
+        self.assertEqual(pagar.gerbang(lap, self.manifest(lap["kunci"]), ketat=True), [])
+
+    def test_gerbang_endpoint_baru_vs_manifest_gagal(self):
+        # Endpoint hadir di spec tapi tidak ada di manifest -> gerbang harus gagal (BARU),
+        # bahkan bila endpoint itu DIKECUALIKAN (tidak boleh lolos diam-diam).
+        lap = periksa()
+        kurang = [k for k in lap["kunci"] if k != "POST /masuk"]  # manifest lama tak kenal /masuk
+        sebab = pagar.gerbang(lap, self.manifest(kurang))
+        self.assertTrue(any("BARU" in s and "POST /masuk" in s for s in sebab), sebab)
+
+    def test_gerbang_ketat_gagal_pada_tidak_teruji(self):
+        lap = periksa("rusak")  # GET .../catatan/{c} jadi "tidak teruji"
+        m = self.manifest(lap["kunci"])
+        self.assertEqual(pagar.gerbang(lap, m, ketat=False), [])      # longgar: diam
+        self.assertTrue(pagar.gerbang(lap, m, ketat=True))            # ketat: gagal
+
+    def test_gerbang_gagal_pada_tanpa_aturan(self):
+        lap = periksa(spec={"paths": {**SPEC["paths"], "/rahasia/{x}": {"get": {}}}})
+        sebab = pagar.gerbang(lap, self.manifest(lap["kunci"]))
+        self.assertTrue(any("TANPA ATURAN" in s for s in sebab), sebab)
 
 
 if __name__ == "__main__":
