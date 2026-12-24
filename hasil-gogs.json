@@ -1,0 +1,28 @@
+{
+ "ringkas": {
+  "teruji": 2
+ },
+ "permintaan": 9,
+ "detik": 0.2,
+ "cakupan": {
+  "total": 2,
+  "teruji": 2,
+  "persen": 100
+ },
+ "temuan": [],
+ "periksa": [],
+ "kunci": [
+  "DELETE /api/v1/admin/users/{username}",
+  "POST /api/v1/admin/users"
+ ],
+ "endpoint": {
+  "POST /api/v1/admin/users": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "DELETE /api/v1/admin/users/{username}": [
+   "teruji",
+   "hak: admin berhasil"
+  ]
+ }
+}

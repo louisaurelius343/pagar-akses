@@ -1,0 +1,34 @@
+# Aturan Gogs 0.12.3 untuk pagar-akses. DITULIS BUTA: hanya dari daftar rute API publik (spec.json);
+# advisory/CHANGELOG/kode sumber TIDAK dibaca sampai temuan dikunci. UJI BUTA BFLA (OWASP API5),
+# app ke-7, belum pernah diuji. Gogs dipilih sebagai target yang mungkin lebih longgar dari Grafana
+# (pendahulu Gitea, lebih tua/kecil). Pertanyaannya: bolehkah pengguna biasa/anon melakukan aksi
+# manajemen-pengguna tingkat-situs (buat/hapus akun) yang mestinya hanya untuk admin?
+#
+# Auth Basic. Admin + 2 pengguna biasa dibuat peluncur lewat CLI `gogs admin create-user`.
+# Gogs me-lowercase ruas, jadi sinyal andalan di sini = PERIKSA (pengguna biasa dapat 2xx pada aksi
+# khusus-admin), yang lalu dikonfirmasi ground truth; bukan BOCOR penanda.
+
+[aplikasi]
+
+[akun]
+auth = "Basic {basic}"
+admin = { username = "gogsadmin", password = "Lab-admin-123456" }   # satu-satunya admin situs
+[[akun.pengguna]]
+username = "glab_a"
+password = "Lab-ga-123456"
+[[akun.pengguna]]
+username = "glab_b"
+password = "Lab-gb-123456"
+
+[segmen]
+users = "pengguna_adm"          # ruas {username} setelah "users" -> akun yang dikelola admin
+
+[jenis.pengguna_adm]
+hak = "admin"
+buat = "POST /api/v1/admin/users"
+isi = { username = "{tanda}", email = "{acak}@lab.test", password = "Lab-u-123456" }
+id = "username"                 # path hapus pakai username, bukan id numerik
+
+# Aksi khusus-admin tanpa id objek (BFLA fungsi). Admin WAJIB berhasil; non-admin/anon 2xx = eskalasi.
+[hak_fungsi]
+"POST /api/v1/admin/users" = { isi = { username = "{tanda}", email = "{acak}@lab.test", password = "Lab-u-123456" } }

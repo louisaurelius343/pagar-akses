@@ -2,7 +2,7 @@
 
 Penguji **broken access control** berbasis aturan, **tanpa AI saat uji**. Ia menjawab dua pertanyaan untuk tiap endpoint API: *"bolehkah orang X melakukan aksi Y pada data Z milik orang lain?"* (BOLA / OWASP API1) dan *"bolehkah pengguna biasa melakukan aksi yang mestinya hanya untuk admin?"* (BFLA / OWASP API5) — lalu **membuktikannya** dengan permintaan sungguhan, bukan menebak dari kode.
 
-> Status: bukti kelayakan + generalisasi + pembanding AI **selesai**; dua kelas akses (BOLA/API1 + BFLA/API5) diuji di 6 app, satu **temuan buta positif** (File Browser). Lihat [HASIL.md](HASIL.md) dan [PEMBANDING-AI.md](PEMBANDING-AI.md).
+> Status: bukti kelayakan + generalisasi + pembanding AI **selesai**; dua kelas akses (BOLA/API1 + BFLA/API5) diuji di 7 app, satu **temuan buta positif** (File Browser); perburuan positif BFLA di app matang = true negative (gerbang peran benar). Lihat [HASIL.md](HASIL.md) dan [PEMBANDING-AI.md](PEMBANDING-AI.md).
 
 ## Masalah
 Broken Access Control adalah **#1 OWASP**: "A bisa membaca/mengubah data B". Bug ini jarang terlihat di kode status (sering 200 OK yang wajar), gampang lolos uji fungsional, dan muncul lagi tiap kali endpoint baru ditambah. Pendekatan umum "AI baca kode" bisa menemukannya, tapi berbiaya token tiap kali, tak deterministik, dan tak bisa memastikan temuannya nyata.

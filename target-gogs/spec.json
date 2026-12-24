@@ -1,0 +1,13 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Gogs API v1 (subset: admin user management)",
+    "version": "0.12.3",
+    "description": "Subset permukaan API Gogs untuk uji BFLA (OWASP API5): manajemen pengguna tingkat-situs (khusus admin). Diturunkan BUTA dari daftar rute API publik Gogs; otorisasi tiap rute yang justru diuji."
+  },
+  "basePath": "",
+  "paths": {
+    "/api/v1/admin/users": { "post": {} },
+    "/api/v1/admin/users/{username}": { "delete": {} }
+  }
+}

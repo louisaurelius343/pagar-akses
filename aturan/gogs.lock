@@ -1,0 +1,4 @@
+[
+ "DELETE /api/v1/admin/users/{username}",
+ "POST /api/v1/admin/users"
+]

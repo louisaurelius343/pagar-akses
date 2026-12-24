@@ -16,6 +16,7 @@ Tiap uji hanya **melingkupi sebagian endpoint**, sisanya sengaja dikecualikan de
 | Gotify 2.4.0 | 17 | 32 | 53% |
 | File Browser 2.23.0 | 1 | 23 | 4% |
 | Grafana 8.5.0 (BFLA, subset admin) | 6 | 7 | 86% |
+| Gogs 0.12.3 (BFLA, subset admin) | 2 | 2 | 100% |
 
 Angka ini **disengaja, bukan kelemahan tersembunyi**: alat ini **penjaga regresi akses berlingkup**, bukan pemindai menyeluruh. Yang membuatnya jujur adalah gerbang: sejak 23 Des ada **manifest** (`aturan/*.lock`) + mode `--ketat`, sehingga endpoint **baru** (tak ada di manifest) atau **gagal diuji** menggagalkan build — lingkup tak bisa menyusut diam-diam, dan tiap endpoint wajib punya keputusan tertulis (diuji, atau dikecualikan dengan alasan). Tanpa itu, pola `[kecuali]` yang lebar bisa menelan endpoint baru tanpa suara.
 
@@ -95,7 +96,7 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 
 **Apakah ADA bug yang seharusnya terdeteksi di 1.18.0?** Advisory (dibuka setelah kunci) menunjukkan era itu memang punya bug akses — tapi **di luar model tukar-pemilik/anon** yang diuji: kebocoran diff code-review via *review-id asing* (CWE-639, ≥1.14), traversal hapus lampiran rilis (CWE-22/639), push-mirror cek izin di pemilik bukan pemanggil (≥1.18), token Actions, kebocoran keanggotaan org/feed. Semuanya endpoint yang **kukecualikan** (rilis, pull/review, actions, org, mirror) atau butuh **referensi id-sub lintas-induk**, bukan sekadar GET repo/isu orang lain.
 
-**Kesimpulan jujur enam app:**
+**Kesimpulan jujur tujuh app:**
 | Uji | Model sumber | Buta? | Hasil |
 |---|---|---|---|
 | Vikunja 2.1.0/2.3.0 | id-datar | tidak (advisory dibaca) | **deteksi** 2 IDOR nyata (BOCOR), 0 di versi tambalan, 0 FP |
@@ -104,6 +105,7 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 | Gotify 2.4.0 | ber-owner (Basic, akun admin) | ya | true negative (semua lintas-akun 404), 0 FP; bug in-range era (GHSA-3hcj) di luar model (CWE-620 akun-sendiri) |
 | File Browser 2.23.0 | hash-share global (X-Auth) | ya | **DETEKSI BUTA POSITIF**: IDOR hapus-share lintas-pengguna (CWE-639), terkonfirmasi sumber, **tak ada di DB advisory** |
 | Grafana 8.5.0 | ber-hak **BFLA** (Basic, server-admin) | ya | **true negative buta**: Viewer/anon 403 di 6 fungsi server-admin, 0 FP; app ke-6, server-admin terkunci rapat |
+| Gogs 0.12.3 | ber-hak **BFLA** (Basic, site-admin) | ya | **true negative buta**: pengguna biasa/anon 403 di buat/hapus akun, 0 FP; app ke-7, site-admin terkunci |
 
 **Amplop deteksi tool (yang paling berguna untuk portofolio):** sebagai **penjaga regresi/CI tukar-pemilik** ia andal dan **nol alarm palsu** di tiga model sumber yang sangat berbeda, dari TOML saja. Untuk menangkap bug akses modern yang lebih halus perlu (a) memperluas endpoint yang dipindai, dan (b) model serangan "id-sub global di bawah induk yang salah" (CWE-639) — logika kombinasi tool sudah mendukung ini **bila** sub-objek ber-id global (di Gitea nomor isu per-repo, jadi tak kena). Deteksi-buta atas bug tukar-pemilik belum pernah menyala karena **dua target buta memang tak punya** bug kelas itu — temuan yang jujur tentang kondisi app arus-utama hari ini.
 
@@ -240,6 +242,27 @@ yang tertembus justru karena surface-nya lemah). Isu akses Grafana yang tercatat
 lain (peran org, izin folder/dashboard, proxy data-source), bukan fungsi server-admin ini — konsisten dengan TN.
 Positif BFLA *buta* tetap target terbuka (perlu surface/aplikasi dengan penegakan peran yang lebih longgar).
 
+## Uji buta #7: Gogs 0.12.3 (24 Des 2026) — perburuan positif BFLA, app ke-7
+Satu target lagi yang mungkin **lebih longgar** dari Grafana: Gogs 0.12.3 (pendahulu Gitea, lebih tua/kecil;
+Go single-binary, SQLite, Windows). Aturan `aturan/gogs.toml` ditulis **buta** dari daftar rute; lingkup = API
+admin manajemen-pengguna tingkat-situs. Auth Basic; admin + 2 pengguna biasa disemai peluncur via CLI
+`gogs admin create-user` (`target-gogs/gogs.py`; catatan: CLI 0.12.3 tak membuat tabel sendiri → web dulu untuk
+migrasi). Gogs me-lowercase ruas, jadi sinyal andalan = **PERIKSA** (pengguna biasa dapat 2xx pada aksi
+khusus-admin), bukan BOCOR.
+
+**Hasil pagar (TERKUNCI):** 2/2 teruji (admin wajib-berhasil), **0 TEMUAN, 0 PERIKSA** (9 permintaan).
+**Ground truth (`bukti/gogs_gt.py`):** admin POST buat akun 201 & DELETE 204; **pengguna biasa → 403** di POST
+& DELETE `/api/v1/admin/users`; anon → 403. → **true negative buta terkonfirmasi, 0 alarm palsu.**
+
+### Simpulan perburuan positif BFLA (#6 Grafana + #7 Gogs)
+Dua perburuan buta → **dua true negative**: API manajemen-pengguna tingkat-server/situs di app arus-utama
+**digerbang dengan benar** (server-admin / site-admin), jadi pengguna biasa tak bisa eskalasi. Itu jawaban jujur,
+bukan kegagalan alat — justru memperkuat klaim **nol positif-palsu** (kini di **7 app**). Satu-satunya temuan buta
+positif tetap **File Browser** (BOLA/objek), yang tertembus karena model objeknya (hash-share global) memang lemah.
+**Pelajaran:** positif cenderung ada di **otorisasi tingkat-objek yang lemah** (BOLA, CWE-639), bukan di gerbang
+peran tingkat-fungsi app matang (BFLA sering sudah benar). Perburuan positif BFLA buta tetap terbuka untuk
+app/surface dengan penegakan peran lebih longgar.
+
 ## Pembanding AI (23 Des 2026) — ringkas
 Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diuji adil: kode handler fokus Gitea `issue_comment.go` (memuat bug rentan + saudara amannya), prompt netral, 2 lari, plus versi tambalan sebagai uji presisi.
 
@@ -266,6 +289,8 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 | `aturan/filebrowser.toml` | Aturan File Browser, ditulis buta (auth X-Auth token-mentah, model hash-share global). |
 | `target-grafana/` | Peluncur Grafana 8.5.0 (SQLite, admin server + 2 Viewer), spec subset admin; probe ground truth di `bukti/grafana_gt.py`. |
 | `aturan/grafana.toml` | Aturan Grafana, ditulis buta dari spec (BFLA: Basic, server-admin vs Viewer). |
+| `target-gogs/` | Peluncur Gogs 0.12.3 (SQLite, admin + 2 pengguna biasa via CLI), spec subset admin; ground truth di `bukti/gogs_gt.py`. |
+| `aturan/gogs.toml` | Aturan Gogs, ditulis buta dari spec (BFLA: Basic, site-admin vs pengguna biasa). |
 | `bukti/` | Probe ground truth + artefak mentah pembanding AI (lihat `bukti/README.md`). |
 | `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
 | `SYARAT-BFLA.md` | Kriteria lulus pendalaman hak/peran (BFLA), ditulis sebelum fitur dibangun. |
