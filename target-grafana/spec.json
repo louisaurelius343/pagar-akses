@@ -1,0 +1,18 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Grafana HTTP API (subset: admin & user management)",
+    "version": "8.5.0",
+    "description": "Subset permukaan API Grafana untuk uji BFLA (OWASP API5): manajemen pengguna tingkat server (khusus server-admin) + profil sendiri. Diturunkan BUTA dari daftar rute API publik Grafana; otorisasi tiap rute (siapa yang BOLEH) justru yang diuji, tidak diasumsikan."
+  },
+  "basePath": "",
+  "paths": {
+    "/api/user": { "get": {} },
+    "/api/users": { "get": {} },
+    "/api/users/{id}": { "get": {} },
+    "/api/admin/users": { "post": {} },
+    "/api/admin/users/{id}": { "delete": {} },
+    "/api/admin/users/{id}/permissions": { "put": {} },
+    "/api/admin/settings": { "get": {} }
+  }
+}

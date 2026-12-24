@@ -1,0 +1,54 @@
+{
+ "ringkas": {
+  "dikecualikan": 1,
+  "teruji": 6
+ },
+ "permintaan": 87,
+ "detik": 1.1,
+ "cakupan": {
+  "total": 7,
+  "teruji": 6,
+  "persen": 86
+ },
+ "temuan": [],
+ "periksa": [],
+ "kunci": [
+  "DELETE /api/admin/users/{id}",
+  "GET /api/admin/settings",
+  "GET /api/user",
+  "GET /api/users",
+  "GET /api/users/{id}",
+  "POST /api/admin/users",
+  "PUT /api/admin/users/{id}/permissions"
+ ],
+ "endpoint": {
+  "GET /api/user": [
+   "dikecualikan",
+   "Profil pemohon sendiri, bukan objek ber-hak."
+  ],
+  "GET /api/admin/settings": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "POST /api/admin/users": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "DELETE /api/admin/users/{id}": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "PUT /api/admin/users/{id}/permissions": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "GET /api/users": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "GET /api/users/{id}": [
+   "teruji",
+   "hak: admin berhasil"
+  ]
+ }
+}

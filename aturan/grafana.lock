@@ -1,0 +1,9 @@
+[
+ "DELETE /api/admin/users/{id}",
+ "GET /api/admin/settings",
+ "GET /api/user",
+ "GET /api/users",
+ "GET /api/users/{id}",
+ "POST /api/admin/users",
+ "PUT /api/admin/users/{id}/permissions"
+]

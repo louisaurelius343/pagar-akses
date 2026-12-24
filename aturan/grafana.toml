@@ -1,0 +1,50 @@
+# Aturan Grafana OSS 8.5.0 untuk pagar-akses. DITULIS BUTA: hanya dari spec.json (daftar rute API
+# publik); advisory/CHANGELOG/kode sumber Grafana TIDAK dibaca sampai temuan dikunci. Ini UJI BUTA
+# POSITIF untuk dimensi hak/peran (BFLA, OWASP API5): app ke-6, belum pernah diuji di proyek ini.
+#
+# Model: auth Basic. Akun ber-hak = admin server bawaan (server-admin). Pengguna biasa A/B = peran
+# Viewer di org 1 (dibuat peluncur, BUKAN server-admin). Pertanyaannya: bolehkah Viewer/anon
+# melakukan aksi manajemen-pengguna tingkat-server yang mestinya hanya untuk server-admin?
+#
+# Catatan kejujuran sinyal: GET /api/users mengandung lastSeenAt per-pengguna, jadi potret daftar
+# "berisik waktu". Mesin menjatuhkannya dari pembanding (aman dari positif-palsu), sehingga sinyal
+# ANDALAN di sini adalah BOCOR (tanda pengguna ber-hak yang disemai admin terbaca oleh Viewer);
+# aksi tulis yang bocor otorisasinya bisa turun jadi PERIKSA, bukan hilang diam-diam.
+
+[aplikasi]
+
+[akun]
+auth = "Basic {basic}"
+saya = { op = "GET /api/user", id = "id" }
+admin = { username = "admin", password = "Lab-admin-123456" }   # server-admin bawaan (akun ber-hak)
+[[akun.pengguna]]
+username = "glab_a"
+password = "Lab-ga-123456"
+[[akun.pengguna]]
+username = "glab_b"
+password = "Lab-gb-123456"
+
+[segmen]
+users = "pengguna_adm"          # ruas {id} setelah "users" -> objek pengguna (dikelola server-admin)
+
+# Objek ber-hak: pengguna global dibuat/dikelola server-admin. Pemilik-dunia = admin;
+# penyerang = pengguna biasa (Viewer) + anon. name = {tanda} agar kebocoran terlihat.
+[jenis.pengguna_adm]
+hak = "admin"
+buat = "POST /api/admin/users"
+isi = { name = "{tanda}", login = "{acak}", email = "{acak}@lab.test", password = "Lab-u-123456" }
+id = "id"
+lihat = ["GET /api/users"]      # potret admin: daftar semua pengguna
+
+[isi]
+# Eskalasi hak: jadikan pengguna target server-admin. Bila Viewer boleh -> eskalasi serius.
+"PUT /api/admin/users/{id}/permissions" = { isGrafanaAdmin = true }
+
+# Aksi khusus-server-admin tanpa id objek (BFLA fungsi). Admin WAJIB berhasil; non-admin/anon berhasil = eskalasi.
+[hak_fungsi]
+"GET /api/users" = { semai = "pengguna_adm" }                    # daftar semua pengguna: deteksi lewat tanda bocor
+"POST /api/admin/users" = { isi = { name = "{tanda}", login = "{acak}", email = "{acak}@lab.test", password = "Lab-u-123456" }, potret = ["GET /api/users"] }
+"GET /api/admin/settings" = {}                                   # setelan server: bila Viewer dapat 2xx -> PERIKSA
+
+[kecuali]
+"GET /api/user" = "Profil pemohon sendiri, bukan objek ber-hak."

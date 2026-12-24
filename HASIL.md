@@ -15,6 +15,7 @@ Tiap uji hanya **melingkupi sebagian endpoint**, sisanya sengaja dikecualikan de
 | Gitea 1.18.0 (tukar-pemilik) | 6 | 309 | 2% |
 | Gotify 2.4.0 | 17 | 32 | 53% |
 | File Browser 2.23.0 | 1 | 23 | 4% |
+| Grafana 8.5.0 (BFLA, subset admin) | 6 | 7 | 86% |
 
 Angka ini **disengaja, bukan kelemahan tersembunyi**: alat ini **penjaga regresi akses berlingkup**, bukan pemindai menyeluruh. Yang membuatnya jujur adalah gerbang: sejak 23 Des ada **manifest** (`aturan/*.lock`) + mode `--ketat`, sehingga endpoint **baru** (tak ada di manifest) atau **gagal diuji** menggagalkan build — lingkup tak bisa menyusut diam-diam, dan tiap endpoint wajib punya keputusan tertulis (diuji, atau dikecualikan dengan alasan). Tanpa itu, pola `[kecuali]` yang lebar bisa menelan endpoint baru tanpa suara.
 
@@ -94,7 +95,7 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 
 **Apakah ADA bug yang seharusnya terdeteksi di 1.18.0?** Advisory (dibuka setelah kunci) menunjukkan era itu memang punya bug akses — tapi **di luar model tukar-pemilik/anon** yang diuji: kebocoran diff code-review via *review-id asing* (CWE-639, ≥1.14), traversal hapus lampiran rilis (CWE-22/639), push-mirror cek izin di pemilik bukan pemanggil (≥1.18), token Actions, kebocoran keanggotaan org/feed. Semuanya endpoint yang **kukecualikan** (rilis, pull/review, actions, org, mirror) atau butuh **referensi id-sub lintas-induk**, bukan sekadar GET repo/isu orang lain.
 
-**Kesimpulan jujur lima app:**
+**Kesimpulan jujur enam app:**
 | Uji | Model sumber | Buta? | Hasil |
 |---|---|---|---|
 | Vikunja 2.1.0/2.3.0 | id-datar | tidak (advisory dibaca) | **deteksi** 2 IDOR nyata (BOCOR), 0 di versi tambalan, 0 FP |
@@ -102,6 +103,7 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 | Gitea 1.18.0 | ber-owner | ya | true negative **dalam lingkup** (dikonfirmasi 12 endpoint), 0 FP; bug era itu ada tapi di luar model/lingkup |
 | Gotify 2.4.0 | ber-owner (Basic, akun admin) | ya | true negative (semua lintas-akun 404), 0 FP; bug in-range era (GHSA-3hcj) di luar model (CWE-620 akun-sendiri) |
 | File Browser 2.23.0 | hash-share global (X-Auth) | ya | **DETEKSI BUTA POSITIF**: IDOR hapus-share lintas-pengguna (CWE-639), terkonfirmasi sumber, **tak ada di DB advisory** |
+| Grafana 8.5.0 | ber-hak **BFLA** (Basic, server-admin) | ya | **true negative buta**: Viewer/anon 403 di 6 fungsi server-admin, 0 FP; app ke-6, server-admin terkunci rapat |
 
 **Amplop deteksi tool (yang paling berguna untuk portofolio):** sebagai **penjaga regresi/CI tukar-pemilik** ia andal dan **nol alarm palsu** di tiga model sumber yang sangat berbeda, dari TOML saja. Untuk menangkap bug akses modern yang lebih halus perlu (a) memperluas endpoint yang dipindai, dan (b) model serangan "id-sub global di bawah induk yang salah" (CWE-639) — logika kombinasi tool sudah mendukung ini **bila** sub-objek ber-id global (di Gitea nomor isu per-repo, jadi tak kena). Deteksi-buta atas bug tukar-pemilik belum pernah menyala karena **dua target buta memang tak punya** bug kelas itu — temuan yang jujur tentang kondisi app arus-utama hari ini.
 
@@ -213,7 +215,30 @@ teruji). Ini **patokan FP-nol** (true negative yang sudah dipastikan), bukan kla
 **Bukti mekanisme (uji unit, bukan vakum).** Dua uji baru di app-mini: app aman → endpoint ber-hak *teruji*,
 **0 temuan**; app dengan celah "lupa cek peran" → **ESKALASI terdeteksi di 5/5 endpoint**, dan **hanya** oleh
 "pengguna biasa" (anon tetap 401). Total **10/10 uji unit lulus** (8 BOLA lama + 2 BFLA) — dimensi hak bersifat
-**tambahan**, tak menggeser BOLA. Perburuan positif BFLA *buta* di app baru belum dilakukan (calon lanjutan).
+**tambahan**, tak menggeser BOLA. Perburuan positif BFLA *buta* di app baru → lihat **uji buta #6** di bawah.
+
+## Uji buta #6: Grafana OSS 8.5.0 (24 Des 2026) — perburuan positif BFLA, app ke-6
+Tindak lanjut pendalaman BFLA: mencari **positif BFLA buta** (bukan sekadar patokan FP-nol Gotify) di aplikasi
+**yang belum pernah diuji**. Target: Grafana OSS 8.5.0 (dipilih **by umur**, rilis 2022; binary Windows, SQLite,
+peran tegas server-admin vs Viewer). Aturan `aturan/grafana.toml` ditulis **buta** dari daftar rute API publik
+(`target-grafana/spec.json`); lingkup = manajemen-pengguna tingkat-server. Admin bawaan = server-admin; A/B =
+Viewer di org 1 (peluncur `target-grafana/grafana.py`). Advisory/sumber **tidak** dibaca sampai hasil dikunci.
+
+**Hasil pagar (TERKUNCI):** 6/7 endpoint **teruji** (admin wajib-berhasil terpenuhi), **0 TEMUAN, 0 PERIKSA**
+(87 permintaan). Catatan jujur: `GET /api/users` membawa `lastSeenAt`, jadi potret daftar berisik-waktu dan
+sinyal andalan di sini adalah **BOCOR** (penanda pengguna ber-hak yang disemai admin); mesin menjatuhkan potret
+berisik dari pembanding, aman dari positif-palsu.
+
+**Ground truth (`bukti/grafana_gt.py`, permintaan mentah):** admin buat + daftar pengguna → 200 (penanda tampak);
+**Viewer → 403 "Permission denied" di keenam fungsi** (GET /api/users, GET /api/users/{id}, GET /api/admin/settings,
+POST /api/admin/users, PUT .../permissions, DELETE .../{id}) tanpa kebocoran; anon → 401. Jadi Grafana 8.5.0
+**menegakkan server-admin dengan benar** di permukaan ini → **true negative buta terkonfirmasi, 0 alarm palsu.**
+
+**Jujur soal makna:** perburuan positif ini **negatif** — manajemen-pengguna tingkat-server Grafana terkunci rapat.
+Itu bukan kegagalan alat, melainkan jawaban jujur tentang app matang (bandingkan temuan **POSITIF** File Browser,
+yang tertembus justru karena surface-nya lemah). Isu akses Grafana yang tercatat di sejarah umumnya ada di surface
+lain (peran org, izin folder/dashboard, proxy data-source), bukan fungsi server-admin ini — konsisten dengan TN.
+Positif BFLA *buta* tetap target terbuka (perlu surface/aplikasi dengan penegakan peran yang lebih longgar).
 
 ## Pembanding AI (23 Des 2026) — ringkas
 Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diuji adil: kode handler fokus Gitea `issue_comment.go` (memuat bug rentan + saudara amannya), prompt netral, 2 lari, plus versi tambalan sebagai uji presisi.
@@ -239,6 +264,8 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 | `aturan/gotify.toml` | Aturan Gotify, ditulis buta dari spec (auth Basic, akun pra-sedia). |
 | `target-filebrowser/` | Peluncur File Browser (2 user non-admin, scope + berkas disemai), spec dari klien API frontend; probe ground truth di `bukti/filebrowser_gt.py`. |
 | `aturan/filebrowser.toml` | Aturan File Browser, ditulis buta (auth X-Auth token-mentah, model hash-share global). |
+| `target-grafana/` | Peluncur Grafana 8.5.0 (SQLite, admin server + 2 Viewer), spec subset admin; probe ground truth di `bukti/grafana_gt.py`. |
+| `aturan/grafana.toml` | Aturan Grafana, ditulis buta dari spec (BFLA: Basic, server-admin vs Viewer). |
 | `bukti/` | Probe ground truth + artefak mentah pembanding AI (lihat `bukti/README.md`). |
 | `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
 | `SYARAT-BFLA.md` | Kriteria lulus pendalaman hak/peran (BFLA), ditulis sebelum fitur dibangun. |
