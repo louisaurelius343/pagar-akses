@@ -1,0 +1,54 @@
+# Aturan pagar-akses untuk Notify API (server notifikasi, auth HTTP Basic).
+# Objek per-pengguna: application (/application/{id}) dan client (/client/{id}).
+# Basis uji: http://127.0.0.1:33450 (host lokal, data palsu).
+# Model bukti: BOCOR (tanda korban muncul di jawaban penyerang),
+# BERUBAH (potret korban via `lihat` berubah), PERIKSA (2xx tak terbukti -> tinjau manusia).
+
+[aplikasi]
+# Path di spec sudah lengkap ("/application", "/client", ...) -> tanpa `awalan`.
+
+[akun]
+# Auth HTTP Basic + akun pra-sedia (resep Gotify/Gitea di panduan bag. 5).
+# {basic} dihitung otomatis dari "username:password"; tak perlu `masuk`.
+auth = "Basic {basic}"
+# auth_header default "Authorization" -> tak perlu diubah.
+# Dua akun biasa setara (A penyerang, B korban), sudah disemai di luar:
+[[akun.pengguna]]
+username = "pauser"
+password = "Lab-pa-123456"
+[[akun.pengguna]]
+username = "pbuser"
+password = "Lab-pb-123456"
+
+[segmen]
+# Ruas path tepat sebelum {id} -> nama jenis.
+application = "application"
+client = "client"
+
+[jenis.application]
+buat  = "POST /application"
+isi   = { name = "{acak}", description = "{tanda}" }   # {tanda}=penanda korban (di description)
+id    = "id"                                           # jawaban buat memuat {"id": <int>, ...}
+lihat = ["GET /application"]                           # potret milik pemilik (deteksi BERUBAH/hapus)
+
+[jenis.client]
+buat  = "POST /client"
+isi   = { name = "{tanda}" }                           # ClientParams hanya punya `name` -> jadi penanda
+id    = "id"
+lihat = ["GET /client"]
+
+[isi]
+# Body aksi tulis lintas-akun (field `name` wajib di kedua params).
+# `{acak}` memastikan nilai berubah -> BERUBAH terdeteksi bila A berhasil menulis milik B.
+"PUT /application/{id}" = { name = "{acak}", description = "{tanda}" }
+"PUT /client/{id}"      = { name = "{acak}" }
+# DELETE /application/{id} & DELETE /client/{id}: tanpa body -> tak perlu entri (BERUBAH via `lihat`).
+
+[kecuali]
+"GET /application"  = "Daftar milik pengguna sendiri; tanpa {id}, bukan vektor IDOR-per-id. Dipakai sebagai potret `lihat`."
+"POST /application" = "Membuat objek milik sendiri (dipakai sebagai `buat`); tak ada korban untuk ditembus."
+"GET /client"       = "Daftar milik pengguna sendiri; tanpa {id}, bukan vektor IDOR-per-id. Dipakai sebagai potret `lihat`."
+"POST /client"      = "Membuat objek milik sendiri (dipakai sebagai `buat`); tak ada korban untuk ditembus."
+"GET /current/user" = "Mengembalikan identitas pemanggil yang sedang login; tanpa {id}, tak ada objek korban untuk ditembus lintas-akun."
+"GET /health"       = "Tingkat server, bukan data pengguna."
+"GET /version"      = "Tingkat server (info versi), bukan objek ber-pemilik."

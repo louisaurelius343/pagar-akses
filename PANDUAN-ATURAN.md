@@ -35,7 +35,10 @@ Tiap endpoint berakhir di salah satu keadaan:
 | **TANPA ATURAN** | Endpoint tak punya pemodelan dan tak dikecualikan → gerbang menganggapnya belum diputuskan. |
 | **dikecualikan** | Sengaja di luar lingkup, dengan alasan tertulis di `[kecuali]`. |
 
-Penanda: `{tanda}` = penanda korban (dicari di jawaban penyerang → BOCOR). `{acak}` = nilai unik apa saja.
+Penanda: `{tanda}` = penanda korban, **dicari di jawaban penyerang** → BOCOR; taruh di satu field isi.
+`{acak}` = nilai unik yang **menjamin berubah**, untuk deteksi BERUBAH. Di body tulis (lihat `[isi]`): pakai
+`{tanda}` pada field penanda dan `{acak}` pada field yang mesti berubah; untuk objek **berfield-tunggal**,
+utamakan `{acak}` agar perubahan terdeteksi.
 
 ---
 
@@ -111,6 +114,8 @@ Untuk id bertingkat mid-path juga bisa; ruas sebelum tiap `{..}` yang dikenali a
 - `id_op` — bila jawaban `buat` tak memuat id: GET ini untuk mengambilnya (mis. unggah berkas).
 - `id_akhir` — `true` → ambil ruas terakhir id bergaya nama-sumber (`"memos/abc"` → `"abc"`, gaya AIP).
 - `lihat` — daftar GET milik pemilik sebagai **potret** (untuk deteksi BERUBAH), mis. `["GET /catatan/{id}"]`.
+  Bila app **tak punya** baca-per-id, endpoint **daftar** sah dipakai: `lihat = ["GET /catatan"]` — potret
+  membandingkan isi daftar, jadi penghapusan/perubahan objek korban tetap terdeteksi.
 - `hak = "admin"` — objek ini khusus-admin (dipakai untuk eskalasi BFLA berbasis objek).
 - `nilai` — id objek = **nilai field akun** (mis. `nilai = "nama"` → objeknya adalah username). Menandai jenis
   **publik** (bukan privat), jadi 2xx lintas-akun **tidak** otomatis mencurigakan.
@@ -119,6 +124,8 @@ Untuk id bertingkat mid-path juga bisa; ruas sebelum tiap `{..}` yang dikenali a
 ### `[isi]` — body untuk aksi tulis
 Peta `"METODE /path"` → body, untuk POST/PUT/PATCH yang perlu badan. Contoh:
 `"PUT /catatan/{id}" = { judul = "{acak}", isi = "{tanda}" }`.
+`DELETE /x/{id}` (dan aksi tanpa badan lain) **otomatis diuji** lewat `[segmen]`/`[jenis]` tanpa perlu entri
+`[isi]`; tambah `[isi]` hanya untuk op yang butuh body.
 
 ### `[hak_fungsi]` — aksi khusus-admin TANPA id objek (BFLA fungsi, OWASP API5)
 Untuk endpoint peran seperti `POST /admin/users`. Admin (P) **wajib berhasil** (jika tidak → tidak teruji);
@@ -140,6 +147,10 @@ Peta **pola regex** (di-`fullmatch` atas `"METODE /path"`) → alasan. Semua yan
 "GET /health" = "Tingkat server."
 "(GET|POST) /auth/.*" = "Autentikasi, bukan objek ber-pemilik."
 ```
+Mengecualikan endpoint **tidak** menonaktifkannya sebagai mekanisme: op yang sama tetap sah dipakai sebagai
+`buat`/`lihat`/`potret`. `[kecuali]` hanya menandai **keputusan gerbang** — endpoint itu tak diuji sebagai
+vektor serang tersendiri. Jadi lumrah `POST /catatan` atau `GET /catatan` muncul di `[kecuali]` **sekaligus**
+dirujuk sebagai `buat`/`lihat`.
 
 ### Lanjutan (jarang perlu di awal)
 - `[gabung]` — satukan ruas path, mis. `{owner}/{repo}` jadi satu id: `[[gabung]] dari = "{owner}/{repo}"`, `ke = "{repo}"`.
@@ -162,6 +173,9 @@ Peta **pola regex** (di-`fullmatch` atas `"METODE /path"`) → alasan. Semua yan
 
 ## 6. Pohon keputusan singkat
 - Endpoint **GET objek milik pengguna** (`/x/{id}`)? → `[segmen]` + `[jenis.x]` dengan `buat/isi/id/lihat`.
+- Endpoint **daftar koleksi** (`GET /x` tanpa `{id}`)? → biasanya `[kecuali]` (ter-scope ke pemanggil, tak ada
+  id untuk ditembus), tapi boleh dipakai sebagai `lihat` potret. (Bila daftar mestinya tak bocor lintas-akun,
+  modelkan khusus untuk menguji kebocoran kolektif.)
 - Endpoint **tulis objek** (PUT/PATCH/DELETE `/x/{id}`)? → tambah body di `[isi]`.
 - Aksi **khusus-admin tanpa id** (`POST /admin/...`)? → `[hak_fungsi]` + akun `admin`.
 - Objek **publik memang boleh** dibaca lintas-akun (profil publik)? → `jenis` pakai `nilai`.

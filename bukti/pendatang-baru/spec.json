@@ -1,0 +1,59 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Notify API", "version": "1.0" },
+  "paths": {
+    "/application": {
+      "get": { "tags": ["application"], "summary": "Return all applications of the current user." },
+      "post": { "tags": ["application"], "summary": "Create an application.",
+        "parameters": [ { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/ApplicationParams" } } ] }
+    },
+    "/application/{id}": {
+      "put": { "tags": ["application"], "summary": "Update an application.",
+        "parameters": [ { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/ApplicationParams" } },
+                        { "name": "id", "in": "path", "required": true, "type": "integer" } ] },
+      "delete": { "tags": ["application"], "summary": "Delete an application.",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "type": "integer" } ] }
+    },
+    "/client": {
+      "get": { "tags": ["client"], "summary": "Return all clients of the current user." },
+      "post": { "tags": ["client"], "summary": "Create a client.",
+        "parameters": [ { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/ClientParams" } } ] }
+    },
+    "/client/{id}": {
+      "put": { "tags": ["client"], "summary": "Update a client.",
+        "parameters": [ { "name": "body", "in": "body", "required": true, "schema": { "$ref": "#/definitions/ClientParams" } },
+                        { "name": "id", "in": "path", "required": true, "type": "integer" } ] },
+      "delete": { "tags": ["client"], "summary": "Delete a client.",
+        "parameters": [ { "name": "id", "in": "path", "required": true, "type": "integer" } ] }
+    },
+    "/current/user": {
+      "get": { "tags": ["user"], "summary": "Return the current user (has an id field)." }
+    },
+    "/health": {
+      "get": { "tags": ["health"], "summary": "Get health information." }
+    },
+    "/version": {
+      "get": { "tags": ["version"], "summary": "Get version information." }
+    }
+  },
+  "definitions": {
+    "ApplicationParams": {
+      "type": "object", "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "example": "Backup Server" },
+        "description": { "type": "string", "example": "Backup server for the interwebs" }
+      }
+    },
+    "ClientParams": {
+      "type": "object", "required": ["name"],
+      "properties": { "name": { "type": "string", "example": "My Client" } }
+    },
+    "User": {
+      "type": "object", "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "integer", "readOnly": true, "example": 25 },
+        "name": { "type": "string", "example": "unicorn" }
+      }
+    }
+  }
+}

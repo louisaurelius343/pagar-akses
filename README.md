@@ -66,7 +66,8 @@ dengan 4 skema auth & beragam model id, tiap kali dikonfirmasi lewat permintaan 
 | Gogs 0.12.3 | BFLA, site-admin (buta) | true negative: pengguna biasa/anon 403 di buat/hapus akun |
 
 Satu temuan **buta positif** (File Browser), sisanya true negative jujur — **0 positif-palsu** di 7 app.
-Detail: [HASIL.md](HASIL.md). Pembanding AI (AI unggul menemukan dari kode tapi tak deterministik & tak bisa
+Onboarding alat juga terbukti empiris: agen berkonteks-segar menulis aturan **hanya dari docs** → gerbang lolos,
+0 FP, cocok ground truth ([bukti/pendatang-baru/](bukti/pendatang-baru/)). Detail: [HASIL.md](HASIL.md). Pembanding AI (AI unggul menemukan dari kode tapi tak deterministik & tak bisa
 memastikan; pagar membuktikan, 0 token/lari): [PEMBANDING-AI.md](PEMBANDING-AI.md),
 [PEMBANDING-ATURAN-AI.md](PEMBANDING-ATURAN-AI.md). Kriteria (ditulis sebelum kode):
 [SYARAT-LULUS.md](SYARAT-LULUS.md), [SYARAT-BFLA.md](SYARAT-BFLA.md).

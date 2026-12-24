@@ -32,7 +32,11 @@ kriteria berikut terpenuhi.
 
 7. **Uji "dari docs saja".** Seorang pendatang baru, berbekal `PANDUAN-ATURAN.md` + `contoh/aturan-kerangka.toml`
    saja (tanpa membaca `pagar.py`), bisa menulis aturan untuk app sederhana (satu objek per-pengguna) dan
-   menjalankan gerbang. Diverifikasi dengan menelusuri kerangka → satu aturan nyata yang ada sebagai acuan.
+   menjalankan gerbang.
+   ✅ **TERPENUHI (empiris, 24 Des 2026).** Agen berkonteks-segar, hanya dari docs, menulis aturan untuk Gotify
+   (subset objek-per-pengguna): `--ketat` keluar kode 0, 11/11 endpoint diputuskan (4 teruji + 7 dikecualikan),
+   0 TEMUAN/PERIKSA, cocok ground truth (0 FP). Bukti: [bukti/pendatang-baru/](bukti/pendatang-baru/). Umpan
+   balik agen dipakai memperbaiki 5 titik di PANDUAN-ATURAN.md. Lanjutan (di luar #7): permukaan penuh + app benar-benar baru.
 
 ## Di luar lingkup MVP (→ M2)
 Paket `pip`/`pipx`; `--init` membaca OpenAPI untuk pra-isi endpoint; pengambilan spec otomatis; pesan galat

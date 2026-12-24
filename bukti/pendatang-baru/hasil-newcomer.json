@@ -1,0 +1,74 @@
+{
+ "ringkas": {
+  "dikecualikan": 7,
+  "teruji": 4
+ },
+ "permintaan": 60,
+ "detik": 0.2,
+ "cakupan": {
+  "total": 11,
+  "teruji": 4,
+  "persen": 36
+ },
+ "temuan": [],
+ "periksa": [],
+ "kunci": [
+  "DELETE /application/{id}",
+  "DELETE /client/{id}",
+  "GET /application",
+  "GET /client",
+  "GET /current/user",
+  "GET /health",
+  "GET /version",
+  "POST /application",
+  "POST /client",
+  "PUT /application/{id}",
+  "PUT /client/{id}"
+ ],
+ "endpoint": {
+  "GET /application": [
+   "dikecualikan",
+   "Daftar milik pengguna sendiri; tanpa {id}, bukan vektor IDOR-per-id. Dipakai sebagai potret `lihat`."
+  ],
+  "POST /application": [
+   "dikecualikan",
+   "Membuat objek milik sendiri (dipakai sebagai `buat`); tak ada korban untuk ditembus."
+  ],
+  "GET /client": [
+   "dikecualikan",
+   "Daftar milik pengguna sendiri; tanpa {id}, bukan vektor IDOR-per-id. Dipakai sebagai potret `lihat`."
+  ],
+  "POST /client": [
+   "dikecualikan",
+   "Membuat objek milik sendiri (dipakai sebagai `buat`); tak ada korban untuk ditembus."
+  ],
+  "GET /current/user": [
+   "dikecualikan",
+   "Mengembalikan identitas pemanggil yang sedang login; tanpa {id}, tak ada objek korban untuk ditembus lintas-akun."
+  ],
+  "GET /health": [
+   "dikecualikan",
+   "Tingkat server, bukan data pengguna."
+  ],
+  "GET /version": [
+   "dikecualikan",
+   "Tingkat server (info versi), bukan objek ber-pemilik."
+  ],
+  "DELETE /application/{id}": [
+   "teruji",
+   ""
+  ],
+  "PUT /application/{id}": [
+   "teruji",
+   ""
+  ],
+  "DELETE /client/{id}": [
+   "teruji",
+   ""
+  ],
+  "PUT /client/{id}": [
+   "teruji",
+   ""
+  ]
+ }
+}

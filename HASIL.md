@@ -270,10 +270,28 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 - **File tambalan (1.22.0):** AI **tidak stabil** (5 lalu 1 temuan), bergeser ke klaim spekulatif; klaim `timeline` **tak bisa dipastikan dari handler** (kontrolnya di middleware berkas lain) → butuh triase.
 - **Inti:** AI kuat untuk **menemukan & menjelaskan** (berbiaya token tiap review, perlu verifikasi, tak deterministik, buta kontrol lintas-berkas). pagar-akses **membuktikan** tiap temuan (0 FP, deterministik, 0 token/lari) → gerbang regresi CI. **Jawaban tesis:** pakai AI sekali untuk bantu susun aturan, lalu jalankan konfirmer gratis-deterministik selamanya.
 
+## Uji pendatang-baru (onboarding alat, 24 Des 2026)
+Setelah produktisasi M1 (lihat [RANCANGAN-ALAT.md](RANCANGAN-ALAT.md) / [SYARAT-ALAT.md](SYARAT-ALAT.md)),
+satu kriteria perlu **bukti**, bukan klaim: bisakah pendatang baru menulis aturan **hanya dari dokumentasi**?
+Uji terkendali: **agen berkonteks-segar** diberi folder berisi hanya `PANDUAN-ATURAN.md`, kerangka, `spec.json`,
+dan brief netral — tak ada `pagar.py`, tak ada aturan lain. Sasaran Gotify (dipakai ulang, tapi agen tak diberi
+tahu nama/versi), permukaan subset objek-per-pengguna (application+client) + endpoint server/akun-sendiri.
+
+**Hasil:** aturan buatan agen → `pagar.py --ketat` **keluar kode 0**; 11/11 endpoint diputuskan (4 teruji +
+7 dikecualikan), **0 TEMUAN, 0 PERIKSA**; ground truth independen (A `PUT`/`DELETE` objek B → 404, anon → 401,
+tak bocor, tak terhapus) **cocok** → true negative, **0 alarm palsu**. Kriteria #7 terpenuhi empiris. Agen juga
+menandai 5 titik tak-jelas (endpoint daftar, `lihat` tanpa baca-per-id, interaksi `[kecuali]`×mekanisme, DELETE
+tanpa body, peran `{tanda}`/`{acak}`) → **semua benar & diterapkan** ke PANDUAN-ATURAN.md. Lanjutan (di luar #7):
+permukaan penuh + app benar-benar baru. Bukti mentah: [bukti/pendatang-baru/](bukti/pendatang-baru/).
+
 ## Berkas
 | Berkas | Isi |
 |---|---|
-| `pagar.py` | Penguji. Tak mengenal aplikasi apa pun. |
+| `pagar.py` | Penguji. Tak mengenal aplikasi apa pun. `--init` menulis kerangka aturan; `--help` memuat contoh. |
+| `PANDUAN-ATURAN.md` | Manual menulis aturan (tiap kunci + contoh, resep auth, pohon keputusan). |
+| `RANCANGAN-ALAT.md`, `SYARAT-ALAT.md` | Rancangan & kriteria produktisasi M1 (sebelum kode). |
+| `contoh/` | `gerbang.yml` (templat GitHub Action) + `aturan-kerangka.toml` (kerangka `--init`). |
+| `bukti/pendatang-baru/` | Artefak uji onboarding (aturan buatan agen-segar, spec, brief, hasil); lihat `catatan.md`. |
 | `aturan/vikunja.toml` | Satu-satunya tempat endpoint Vikunja disebut. |
 | `uji/test_pagar.py` | 4 uji di aplikasi mini: 7 celah buatan berbunyi, versi aman diam. |
 | `target/vikunja.py` | Menyalakan satu versi di 127.0.0.1, data palsu, lalu dibersihkan. |
