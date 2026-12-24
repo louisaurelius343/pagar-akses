@@ -1,0 +1,53 @@
+# Aturan pagar-akses untuk <APP>. Isi yang perlu, hapus sisanya.
+# Manual tiap kunci + contoh: PANDUAN-ATURAN.md. Contoh nyata: aturan/*.toml.
+# Model bukti: BOCOR (tanda korban muncul di jawaban penyerang), BERUBAH (potret
+# korban berubah), PERIKSA (2xx tapi tak terbukti -> tinjau manusia), teruji/tidak teruji.
+
+[aplikasi]
+# awalan = "/api/v1"      # prefiks path, bila path di spec belum memuatnya
+
+[akun]
+# Skema header auth: "Bearer {token}" (bawaan), "Basic {basic}", atau "{token}" (token mentah).
+auth = "Bearer {token}"
+# auth_header = "Authorization"   # ganti bila app pakai header lain, mis. "X-Auth"
+
+# Pilih SATU cara menyiapkan 2 akun uji (A penyerang, B korban):
+# (a) login menukar kredensial jadi token:
+# masuk = { op = "POST /login", isi = { username = "{nama}", password = "{sandi}" }, token = "token" }
+# saya  = { op = "GET /me", id = "id" }
+# (b) akun pra-sedia (dibuat di luar lewat seed/CLI), cocok dgn auth Basic:
+# [[akun.pengguna]]
+# username = "uji_a"
+# password = "Lab-a-123456"
+# [[akun.pengguna]]
+# username = "uji_b"
+# password = "Lab-b-123456"
+# (c) daftar-sendiri lewat API:
+# daftar = { op = "POST /register", isi = { username = "{nama}", password = "{sandi}" } }
+
+# admin = { username = "admin", password = "Lab-admin-123456" }  # untuk uji hak/peran (BFLA)
+
+[segmen]
+# Petakan ruas path TEPAT SEBELUM {id} ke nama jenis. Contoh untuk /catatan/{id}:
+# catatan = "catatan"
+
+[jenis.catatan]
+# Cara membuat objek milik seseorang + cara membaca id-nya dari jawaban.
+# buat  = "POST /catatan"
+# isi   = { judul = "{acak}", isi = "{tanda}" }   # {tanda}=penanda korban, {acak}=nilai unik
+# id    = "id"
+# lihat = ["GET /catatan/{id}"]                   # potret milik pemilik (deteksi BERUBAH)
+
+[isi]
+# Body endpoint TULIS (POST/PUT/PATCH), per "METODE /path".
+# "PUT /catatan/{id}" = { judul = "{acak}", isi = "{tanda}" }
+
+[hak_fungsi]
+# Aksi khusus-admin TANPA id objek (BFLA fungsi). Admin wajib berhasil; non-admin 2xx = eskalasi.
+# "GET /admin/users"  = { semai = "pengguna_adm" }
+# "POST /admin/users" = { isi = { name = "{tanda}" }, potret = ["GET /admin/users"] }
+
+[kecuali]
+# Endpoint di luar lingkup, DENGAN alasan tertulis (pola regex fullmatch atas "METODE /path").
+# "GET /health" = "Tingkat server, bukan data pengguna."
+# "POST /login" = "Autentikasi, bukan objek ber-pemilik."

@@ -1,0 +1,58 @@
+# Gerbang akses pagar-akses untuk APP SENDIRI — salin ke .github/workflows/ di repo app-mu.
+# Build GAGAL (keluar kode 1) bila ada salah satu: akses tembus (TEMUAN), endpoint tanpa
+# aturan, endpoint BARU yang belum ada di manifest (aturan/app.lock), atau (dengan --ketat)
+# endpoint yang gagal diuji. Jadi tiap endpoint di spec wajib punya keputusan tertulis:
+# diuji, atau dikecualikan dengan alasan di [kecuali].
+#
+# Prasyarat di repo-mu:
+#   - pagar.py              (salin dari proyek ini — nol dependensi, pustaka standar)
+#   - aturan/app.toml       (tulis dengan: python pagar.py --init aturan/app.toml; lihat PANDUAN-ATURAN.md)
+#   - aturan/app.lock       (buat sekali: lihat langkah "perbarui manifest" di bawah)
+#
+# Perbarui manifest saat sengaja menambah/mengubah endpoint (jalankan lokal, lalu commit app.lock):
+#   python pagar.py --basis http://127.0.0.1:1 --spec openapi.json \
+#       --aturan aturan/app.toml --kunci-keluar aturan/app.lock
+
+name: gerbang-akses
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gerbang:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # butuh >= 3.11 untuk tomllib
+
+      # 1) Nyalakan app-mu di localhost dengan DB sementara & data palsu. GANTI perintah ini.
+      #    Penguji menulis & menghapus data, jadi JANGAN arahkan ke basis data sungguhan.
+      - name: Nyalakan app (contoh)
+        run: |
+          ./scripts/jalankan-dev.sh &            # app-mu di 127.0.0.1:PORT
+          npx --yes wait-on http://127.0.0.1:PORT/healthz
+
+      # 2) Ambil spesifikasi API (daftar path). GANTI sumbernya bila perlu.
+      - name: Ambil spesifikasi API
+        run: curl -fsS http://127.0.0.1:PORT/openapi.json -o openapi.json
+
+      # 3) Gerbang akses ketat. GANTI PORT.
+      - name: Gerbang akses
+        run: |
+          python pagar.py \
+            --basis http://127.0.0.1:PORT \
+            --spec openapi.json \
+            --aturan aturan/app.toml \
+            --kunci aturan/app.lock \
+            --ketat \
+            --json hasil.json
+
+      # 4) Simpan laporan walau gerbang gagal, untuk ditelaah.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-pagar
+          path: hasil.json

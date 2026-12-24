@@ -521,16 +521,101 @@ def gerbang(lap, kunci_file=None, ketat=False):
     return sebab
 
 
+CONTOH_BANTU = """Contoh:
+  # mulai sebuah app baru: tulis kerangka aturan berkomentar
+  python pagar.py --init aturan/app.toml
+
+  # jalankan gerbang (keluar kode 1 bila ada masalah akses / lingkup menyusut)
+  python pagar.py --basis http://127.0.0.1:8080 --spec openapi.json \\
+      --aturan aturan/app.toml --kunci aturan/app.lock --ketat --json hasil.json
+
+  # perbarui manifest saat sengaja menambah/mengubah endpoint
+  python pagar.py --basis http://127.0.0.1:1 --spec openapi.json \\
+      --aturan aturan/app.toml --kunci-keluar aturan/app.lock
+
+Kode keluar: 0 = lolos; 1 = gerbang gagal (TEMUAN akses / TANPA ATURAN / endpoint
+baru di luar manifest / tidak teruji). Manual aturan: PANDUAN-ATURAN.md.
+Hanya host lokal (127.0.0.1 / localhost / ::1) - penguji ini menulis & menghapus data."""
+
+KERANGKA = """# Aturan pagar-akses untuk <APP>. Isi yang perlu, hapus sisanya.
+# Manual tiap kunci + contoh: PANDUAN-ATURAN.md. Contoh nyata: aturan/*.toml.
+# Model bukti: BOCOR (tanda korban muncul di jawaban penyerang), BERUBAH (potret
+# korban berubah), PERIKSA (2xx tapi tak terbukti -> tinjau manusia), teruji/tidak teruji.
+
+[aplikasi]
+# awalan = "/api/v1"      # prefiks path, bila path di spec belum memuatnya
+
+[akun]
+# Skema header auth: "Bearer {token}" (bawaan), "Basic {basic}", atau "{token}" (token mentah).
+auth = "Bearer {token}"
+# auth_header = "Authorization"   # ganti bila app pakai header lain, mis. "X-Auth"
+
+# Pilih SATU cara menyiapkan 2 akun uji (A penyerang, B korban):
+# (a) login menukar kredensial jadi token:
+# masuk = { op = "POST /login", isi = { username = "{nama}", password = "{sandi}" }, token = "token" }
+# saya  = { op = "GET /me", id = "id" }
+# (b) akun pra-sedia (dibuat di luar lewat seed/CLI), cocok dgn auth Basic:
+# [[akun.pengguna]]
+# username = "uji_a"
+# password = "Lab-a-123456"
+# [[akun.pengguna]]
+# username = "uji_b"
+# password = "Lab-b-123456"
+# (c) daftar-sendiri lewat API:
+# daftar = { op = "POST /register", isi = { username = "{nama}", password = "{sandi}" } }
+
+# admin = { username = "admin", password = "Lab-admin-123456" }  # untuk uji hak/peran (BFLA)
+
+[segmen]
+# Petakan ruas path TEPAT SEBELUM {id} ke nama jenis. Contoh untuk /catatan/{id}:
+# catatan = "catatan"
+
+[jenis.catatan]
+# Cara membuat objek milik seseorang + cara membaca id-nya dari jawaban.
+# buat  = "POST /catatan"
+# isi   = { judul = "{acak}", isi = "{tanda}" }   # {tanda}=penanda korban, {acak}=nilai unik
+# id    = "id"
+# lihat = ["GET /catatan/{id}"]                   # potret milik pemilik (deteksi BERUBAH)
+
+[isi]
+# Body endpoint TULIS (POST/PUT/PATCH), per "METODE /path".
+# "PUT /catatan/{id}" = { judul = "{acak}", isi = "{tanda}" }
+
+[hak_fungsi]
+# Aksi khusus-admin TANPA id objek (BFLA fungsi). Admin wajib berhasil; non-admin 2xx = eskalasi.
+# "GET /admin/users"  = { semai = "pengguna_adm" }
+# "POST /admin/users" = { isi = { name = "{tanda}" }, potret = ["GET /admin/users"] }
+
+[kecuali]
+# Endpoint di luar lingkup, DENGAN alasan tertulis (pola regex fullmatch atas "METODE /path").
+# "GET /health" = "Tingkat server, bukan data pengguna."
+# "POST /login" = "Autentikasi, bukan objek ber-pemilik."
+"""
+
+
 def main():
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--basis", required=True)
-    p.add_argument("--spec", required=True)
-    p.add_argument("--aturan", required=True)
-    p.add_argument("--json")
+    p = argparse.ArgumentParser(
+        prog="pagar.py", description=__doc__.splitlines()[0],
+        epilog=CONTOH_BANTU, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--basis", help="URL app lokal, mis. http://127.0.0.1:8080 (hanya host lokal)")
+    p.add_argument("--spec", help="berkas OpenAPI/Swagger JSON (dipakai daftar path-nya)")
+    p.add_argument("--aturan", help="berkas aturan TOML (lihat PANDUAN-ATURAN.md)")
+    p.add_argument("--json", help="tulis laporan lengkap ke berkas JSON ini")
     p.add_argument("--kunci-keluar", dest="kunci_keluar", help="tulis manifest endpoint spec ke berkas, lalu keluar")
     p.add_argument("--kunci", help="manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang")
     p.add_argument("--ketat", action="store_true", help="gerbang CI ketat: endpoint baru & tidak teruji juga gagal")
+    p.add_argument("--init", metavar="BERKAS", help="tulis kerangka aturan TOML berkomentar ke BERKAS, lalu keluar")
     a = p.parse_args()
+    if a.init:  # scaffold: kerangka aturan untuk app baru (tak perlu server)
+        try:
+            with open(a.init, "x", encoding="utf-8") as f:
+                f.write(KERANGKA)
+        except FileExistsError:
+            sys.exit(f"Ditolak: {a.init} sudah ada (tak menimpa).")
+        print(f"Kerangka aturan ditulis: {a.init}\nIsi sesuai PANDUAN-ATURAN.md, lalu jalankan dengan --basis/--spec/--aturan.")
+        return
+    if not (a.basis and a.spec and a.aturan):
+        p.error("butuh --basis, --spec, dan --aturan (atau --init BERKAS untuk memulai).")
     if urllib.parse.urlsplit(a.basis).hostname not in ("127.0.0.1", "localhost", "::1"):
         sys.exit("Ditolak: penguji ini menulis dan menghapus data, jadi hanya boleh ke laptop sendiri.")
     u = Penguji(a.basis, json.load(open(a.spec, encoding="utf-8")), tomllib.load(open(a.aturan, "rb")))
