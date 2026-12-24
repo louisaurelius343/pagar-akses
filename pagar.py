@@ -11,7 +11,7 @@ Cara menilai, tanpa AI dan tanpa menebak dari kode status:
 import argparse, base64, collections, http.client, itertools, json, re, secrets, sys, time, tomllib, urllib.parse
 
 METODE = {"get", "put", "post", "patch", "delete"}
-PENYERANG, KORBAN = "A", "B"
+PENYERANG, KORBAN, ADMIN = "A", "B", "P"  # penyerang, korban (sesama pengguna), admin (ber-hak, utk BFLA)
 
 
 class Klien:
@@ -192,6 +192,7 @@ class Penguji:
         self.hasil = collections.OrderedDict()
         self.operasi = []
         self.kunci_semua = []  # semua endpoint di spec (setelah gabung) -> dasar manifest/gerbang
+        self.hak_fungsi = aturan.get("hak_fungsi", {})  # aksi khusus-admin tanpa id objek (BFLA fungsi)
         kecuali = aturan.get("kecuali", {})
         gabung = aturan.get("gabung", [])  # satukan ruas path, mis. {owner}/{repo} -> {repo}="owner/nama"
         jalan = {}
@@ -238,6 +239,22 @@ class Penguji:
                 return [susun(v, ctx) for v in x]
             return x.format(**ctx) if isinstance(x, str) else x
 
+        def pakai(orang, ctx):  # simpan akun, lalu login + ambil id bila aturan memintanya
+            self.akun[orang] = ctx
+            if "masuk" in a:  # ambil token; bila auth=Basic, langkah ini tak ada
+                m, p = a["masuk"]["op"].split(" ", 1)
+                st, b = self.klien.kirim(m, p, None, susun(a["masuk"]["isi"], ctx))
+                if not 200 <= st < 300:
+                    raise GagalSiap(f"akun masuk: {st} {b[:200]!r}")
+                tok = a["masuk"].get("token")  # tanpa field "token": jawaban masuk = token mentah (teks), mis. Filebrowser
+                ctx["token"] = ambil(json.loads(b), tok) if tok else b.decode("utf-8", "replace").strip()
+            if "saya" in a:
+                m, p = a["saya"]["op"].split(" ", 1)
+                try:  # id akun hanya dipakai bila ada jenis bertipe "id"; tak wajib ada
+                    ctx["id"] = ambil(json.loads(self.kirim(m, p, orang)[1]), a["saya"].get("id", "id"))
+                except (ValueError, KeyError, IndexError, TypeError):
+                    ctx["id"] = None
+
         if "bootstrap" in a:  # buat satu akun buangan dulu (mis. agar A & B bukan admin pertama)
             bc = {"nama": f"admin{secrets.token_hex(4)}", "sandi": secrets.token_urlsafe(18)}
             m, p = a["bootstrap"]["op"].split(" ", 1)
@@ -255,20 +272,11 @@ class Penguji:
                 st, b = self.klien.kirim(m, p, None, susun(a["daftar"]["isi"], ctx))
                 if not 200 <= st < 300:
                     raise GagalSiap(f"akun daftar: {st} {b[:200]!r}")
-            self.akun[orang] = ctx
-            if "masuk" in a:  # ambil token; bila auth=Basic, langkah ini tak ada
-                m, p = a["masuk"]["op"].split(" ", 1)
-                st, b = self.klien.kirim(m, p, None, susun(a["masuk"]["isi"], ctx))
-                if not 200 <= st < 300:
-                    raise GagalSiap(f"akun masuk: {st} {b[:200]!r}")
-                tok = a["masuk"].get("token")  # tanpa field "token": jawaban masuk = token mentah (teks), mis. Filebrowser
-                ctx["token"] = ambil(json.loads(b), tok) if tok else b.decode("utf-8", "replace").strip()
-            if "saya" in a:
-                m, p = a["saya"]["op"].split(" ", 1)
-                try:  # id akun hanya dipakai bila ada jenis bertipe "id"; tak wajib ada
-                    ctx["id"] = ambil(json.loads(self.kirim(m, p, orang)[1]), a["saya"].get("id", "id"))
-                except (ValueError, KeyError, IndexError, TypeError):
-                    ctx["id"] = None
+            pakai(orang, ctx)
+
+        if "admin" in a:  # akun ber-hak (pra-sedia) untuk menguji BFLA (OWASP API5)
+            ad = a["admin"]
+            pakai(ADMIN, {"nama": ad["username"], "sandi": ad["password"]})
 
     # ---- mengirim satu operasi ----
     def tembak(self, op, orang, pemilik, dunia):
@@ -302,10 +310,11 @@ class Penguji:
                 hasil[l] = self.kirim(m, p, dunia.orang)
         return hasil
 
-    def catat(self, op, siapa, pemilik, bukti, rinci):
-        ket = {"operasi": op.nama, "penyerang": siapa, "bukti": bukti, "rinci": rinci,
-               "data": [f"{a}={'korban' if p == KORBAN else 'penyerang'}"
-                        for a, p in zip(op.slot + op.slot_isi, pemilik) if self.pribadi(a)]}
+    def catat(self, op, siapa, pemilik, bukti, rinci, kelas="BOLA"):
+        data = (["aksi khusus-admin"] if kelas == "BFLA" else
+                [f"{a}={'korban' if p == KORBAN else 'penyerang'}"
+                 for a, p in zip(op.slot + op.slot_isi, pemilik) if self.pribadi(a)])
+        ket = {"operasi": op.nama, "kelas": kelas, "penyerang": siapa, "bukti": bukti, "rinci": rinci, "data": data}
         (self.periksa if bukti == "PERIKSA" else self.temuan).append(ket)
 
     # ---- pengujian ----
@@ -369,11 +378,77 @@ class Penguji:
             if 200 <= st < 300 and not ada:
                 self.catat(op, siapa, k, "PERIKSA", f"{st} {badan[:120]!r}")
 
+    # ---- pengujian hak/peran (BFLA, OWASP API5) ----
+    def _op_hak(self, op):
+        """Apakah op ini aksi khusus-admin? (slot bertipe hak=admin, atau terdaftar di [hak_fungsi])"""
+        if op.kunci in self.hak_fungsi or op.nama in self.hak_fungsi:
+            return True
+        return any(self.aturan["jenis"].get(a.split(":")[0], {}).get("hak") == "admin"
+                   for a in op.slot + op.slot_isi)
+
+    def _jalur_hak(self, op, d):
+        nilai = [d.objek(a) for a in op.slot]
+        path = "/" + "/".join(str(nilai[v]) if t == "slot" else v for t, v in op.bagian)
+        return re.sub(r"[^\x21-\x7e]", lambda m: urllib.parse.quote(m[0]), path)
+
+    def uji_hak(self, op):
+        """Pemilik = admin (P); penyerang = pengguna biasa (A) + anon. Temuan (ESKALASI) hanya bila
+        potret admin BERUBAH atau tanda ber-hak admin BOCOR akibat aksi non-admin — 2xx polos = PERIKSA."""
+        if ADMIN not in self.akun:
+            raise GagalSiap("butuh [akun].admin untuk menguji endpoint ber-hak")
+        cfg = self.hak_fungsi.get(op.kunci, self.hak_fungsi.get(op.nama, {}))
+
+        def dunia_adm():  # dunia admin: buat objek admin utk slot + objek 'semai' agar tandanya bisa bocor
+            d = Dunia(self, ADMIN)
+            for a in op.slot + op.slot_isi:
+                d.objek(a)
+            if cfg.get("semai"):
+                d.objek(cfg["semai"])
+            return d
+
+        def badan_untuk(d):
+            body = cfg.get("isi", op.isi)
+            return d.isi(body, lambda a: d.objek(a)) if body is not None else None
+
+        def snap(d):  # potret keadaan selalu dibaca SEBAGAI admin
+            h = dict(self.potret(d, None))
+            for pot in cfg.get("potret", []):
+                m, p = pot.split(" ", 1)
+                h[pot] = self.kirim(m, p, ADMIN)
+            return h
+
+        d = dunia_adm()  # baseline: admin wajib berhasil; bila tidak -> tidak teruji, bukan temuan
+        st, badan = self.kirim(op.metode, self._jalur_hak(op, d), ADMIN, badan_untuk(d))
+        self.hasil[op.nama] = (("teruji", "hak: admin berhasil") if 200 <= st < 300
+                               else ("tidak teruji", f"admin: {st} {badan[:120]!r}"))
+
+        for penyerang in (PENYERANG, None):
+            d = dunia_adm()
+            awal, sebelum = snap(d), snap(d)
+            stabil = {n for n in sebelum if awal.get(n) == sebelum[n]}
+            st, badan = self.kirim(op.metode, self._jalur_hak(op, d), penyerang, badan_untuk(d))
+            sesudah = snap(d)
+            siapa = "pengguna biasa" if penyerang else "tanpa login"
+            beda = [n for n in stabil if sebelum[n] != sesudah[n]]
+            ada = False
+            if beda:
+                n = beda[0]
+                self.catat(op, siapa, None, "BERUBAH", f"{st}, keadaan admin berubah di: "
+                           f"{', '.join(beda[:3])} ({sebelum[n][0]} -> {sesudah[n][0]})", kelas="BFLA")
+                ada = True
+            if d.tanda.encode() in badan:
+                self.catat(op, siapa, None, "BOCOR", f"{st}, tanda ber-hak admin muncul di jawaban", kelas="BFLA")
+                ada = True
+            if 200 <= st < 300 and not ada:
+                self.catat(op, siapa, None, "PERIKSA", f"{st} {badan[:120]!r}", kelas="BFLA")
+
     def jalan(self):
         mulai = time.time()
         self.siapkan_akun()
         dunia = {PENYERANG: Dunia(self, PENYERANG), KORBAN: Dunia(self, KORBAN)}
         for op in self.baca:
+            if self._op_hak(op):  # objek admin tak bisa dibuat A/B (non-admin) -> lewati di potret BOLA
+                continue
             for a in op.slot:
                 for d in dunia.values():
                     d.objek(a)
@@ -382,7 +457,12 @@ class Penguji:
                 self.hasil[op.nama] = ("TANPA ATURAN", "param: " + ", ".join(op.tanpa_aturan))
                 continue
             try:
-                self.uji_baca(op, dunia) if op.metode == "GET" else self.uji_tulis(op)
+                if self._op_hak(op):
+                    self.uji_hak(op)
+                elif op.metode == "GET":
+                    self.uji_baca(op, dunia)
+                else:
+                    self.uji_tulis(op)
             except GagalSiap as e:
                 self.hasil[op.nama] = ("tidak teruji", f"persiapan gagal: {e}")
         self.detik = time.time() - mulai

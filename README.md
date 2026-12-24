@@ -1,6 +1,6 @@
 # pagar-akses
 
-Penguji **broken access control** berbasis aturan, **tanpa AI saat uji**. Ia menjawab satu pertanyaan untuk setiap endpoint API: *"bolehkah orang X melakukan aksi Y pada data Z milik orang lain?"* — lalu **membuktikannya** dengan permintaan sungguhan, bukan menebak dari kode.
+Penguji **broken access control** berbasis aturan, **tanpa AI saat uji**. Ia menjawab dua pertanyaan untuk tiap endpoint API: *"bolehkah orang X melakukan aksi Y pada data Z milik orang lain?"* (BOLA / OWASP API1) dan *"bolehkah pengguna biasa melakukan aksi yang mestinya hanya untuk admin?"* (BFLA / OWASP API5) — lalu **membuktikannya** dengan permintaan sungguhan, bukan menebak dari kode.
 
 > Status: bukti kelayakan + generalisasi + pembanding AI **selesai**. Lihat [HASIL.md](HASIL.md) dan [PEMBANDING-AI.md](PEMBANDING-AI.md).
 
@@ -9,7 +9,7 @@ Broken Access Control adalah **#1 OWASP**: "A bisa membaca/mengubah data B". Bug
 
 ## Ide inti (first-principles)
 1. **Aturan disusun manusia** (boleh dibantu AI sekali di awal) dalam TOML: apa jenis datanya, bagaimana membuatnya, endpoint mana di luar lingkup — satu-satunya bagian yang tahu aplikasi.
-2. **Brute-force kombinasi** pemilik / pengguna-lain / anonim untuk tiap endpoint, dengan dua akun (A penyerang, B korban).
+2. **Brute-force kombinasi** pemilik / pengguna-lain / anonim untuk tiap endpoint, dengan dua akun (A penyerang, B korban), plus akun admin (P) untuk menguji eskalasi hak (BFLA): endpoint khusus-admin yang dicoba pengguna biasa/anon.
 3. **Bukti, bukan tebakan** — tiap data korban memuat penanda acak:
    - **BOCOR** — penanda korban muncul di jawaban penyerang.
    - **BERUBAH** — potret data korban (dibaca pemiliknya) berubah setelah serangan.

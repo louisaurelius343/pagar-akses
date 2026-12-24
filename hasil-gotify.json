@@ -1,14 +1,14 @@
 {
  "ringkas": {
-  "dikecualikan": 20,
-  "teruji": 12
+  "dikecualikan": 15,
+  "teruji": 17
  },
- "permintaan": 82,
- "detik": 0.4,
+ "permintaan": 164,
+ "detik": 0.8,
  "cakupan": {
   "total": 32,
-  "teruji": 12,
-  "persen": 38
+  "teruji": 17,
+  "persen": 53
  },
  "temuan": [],
  "periksa": [],
@@ -103,26 +103,6 @@
    "dikecualikan",
    "Koneksi websocket, bukan objek data."
   ],
-  "GET /user": [
-   "dikecualikan",
-   "Daftar pengguna tingkat-admin."
-  ],
-  "POST /user": [
-   "dikecualikan",
-   "Pembuatan pengguna tingkat-admin."
-  ],
-  "DELETE /user/{id}": [
-   "dikecualikan",
-   "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
-  ],
-  "GET /user/{id}": [
-   "dikecualikan",
-   "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
-  ],
-  "POST /user/{id}": [
-   "dikecualikan",
-   "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
-  ],
   "GET /version": [
    "dikecualikan",
    "Tingkat server."
@@ -174,6 +154,26 @@
   "GET /message": [
    "teruji",
    ""
+  ],
+  "GET /user": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "POST /user": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "DELETE /user/{id}": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "GET /user/{id}": [
+   "teruji",
+   "hak: admin berhasil"
+  ],
+  "POST /user/{id}": [
+   "teruji",
+   "hak: admin berhasil"
   ]
  }
 }

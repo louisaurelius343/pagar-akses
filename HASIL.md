@@ -13,10 +13,12 @@ Tiap uji hanya **melingkupi sebagian endpoint**, sisanya sengaja dikecualikan de
 | Vikunja 2.1.0 | 26 | 147 | 18% |
 | memos 26.11.3 | 12 | 95 | 13% |
 | Gitea 1.18.0 (tukar-pemilik) | 6 | 309 | 2% |
-| Gotify 2.4.0 | 12 | 32 | 38% |
+| Gotify 2.4.0 | 17 | 32 | 53% |
 | File Browser 2.23.0 | 1 | 23 | 4% |
 
 Angka ini **disengaja, bukan kelemahan tersembunyi**: alat ini **penjaga regresi akses berlingkup**, bukan pemindai menyeluruh. Yang membuatnya jujur adalah gerbang: sejak 23 Des ada **manifest** (`aturan/*.lock`) + mode `--ketat`, sehingga endpoint **baru** (tak ada di manifest) atau **gagal diuji** menggagalkan build — lingkup tak bisa menyusut diam-diam, dan tiap endpoint wajib punya keputusan tertulis (diuji, atau dikecualikan dengan alasan). Tanpa itu, pola `[kecuali]` yang lebar bisa menelan endpoint baru tanpa suara.
+
+(Gotify naik dari **38%** saat uji buta #4 menjadi **53%** setelah pendalaman **BFLA** 24 Des — 5 endpoint admin yang dulu dikecualikan kini diuji; lihat bagian "Pendalaman: dimensi hak/peran".)
 
 ## Koreksi atas premis
 SYARAT-LULUS menduga 5 celah hidup di v2.1.0, dari membaca rentang versi di advisory. **Pembuktian langsung (permintaan mentah, `target/buktikan.py`) menunjukkan hanya 2 yang benar-benar bisa ditembus di v2.1.0:**
@@ -192,6 +194,27 @@ Bearer-token (Vikunja), nama-sumber AIP (memos), **Basic + akun pra-sedia** (Git
 **X-Auth + token mentah** (File Browser — tambahan `auth_header` di [akun], app-agnostik). Juga empat model
 pengenal: id-datar, nama-sumber, gabung owner/repo, dan **hash global**. Satu logika serangan yang sama.
 
+## Pendalaman: dimensi hak/peran — BFLA (OWASP API5), 24 Des 2026
+Kriteria ditetapkan dulu di [SYARAT-BFLA.md](SYARAT-BFLA.md) (sebelum kode). pagar-akses kini menguji
+**kelas akses kedua**: bukan hanya "A akses data B" (BOLA/API1) tapi **"pengguna biasa melakukan aksi
+khusus-admin"** (BFLA/API5) — mengubah endpoint admin yang dulu dikecualikan menjadi **teruji**.
+
+**Model (poros ganti: kepemilikan → hak).** Aktor ber-hak **P (admin)**. Objek ber-hak `[jenis.X] hak="admin"`
+(pemilik = admin) untuk slot `{id}`; aksi ber-hak tanpa id `[hak_fungsi]` (mis. `POST /user`) dengan potret admin.
+Oracle sama jujurnya: admin **wajib** berhasil (bila tidak → *tidak teruji*, bukan tuduhan); **ESKALASI** hanya
+bila aksi non-admin/anon memicu **BERUBAH** (potret admin berubah) atau **BOCOR** (data ber-hak bocor); 2xx polos
+= PERIKSA. Inti `pagar.py` tetap app-agnostik (tambahan: `[akun].admin`, `hak="admin"`, `[hak_fungsi]`).
+
+**Bukti FP-NOL (Gotify v2.4.0).** Endpoint admin yang dulu dikecualikan (`GET`/`POST /user`,
+`GET`/`POST`/`DELETE /user/{id}`) kini **teruji oleh admin**, dengan **0 temuan eskalasi** oleh pengguna
+biasa/anon (ground truth `bukti/gotify_gt.py`: semua → 403). Cakupan Gotify 38% → **53%** (12 → 17 endpoint
+teruji). Ini **patokan FP-nol** (true negative yang sudah dipastikan), bukan klaim buta baru.
+
+**Bukti mekanisme (uji unit, bukan vakum).** Dua uji baru di app-mini: app aman → endpoint ber-hak *teruji*,
+**0 temuan**; app dengan celah "lupa cek peran" → **ESKALASI terdeteksi di 5/5 endpoint**, dan **hanya** oleh
+"pengguna biasa" (anon tetap 401). Total **10/10 uji unit lulus** (8 BOLA lama + 2 BFLA) — dimensi hak bersifat
+**tambahan**, tak menggeser BOLA. Perburuan positif BFLA *buta* di app baru belum dilakukan (calon lanjutan).
+
 ## Pembanding AI (23 Des 2026) — ringkas
 Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diuji adil: kode handler fokus Gitea `issue_comment.go` (memuat bug rentan + saudara amannya), prompt netral, 2 lari, plus versi tambalan sebagai uji presisi.
 
@@ -218,4 +241,5 @@ Detail di [PEMBANDING-AI.md](PEMBANDING-AI.md). AI = gpt-6.1-terra (Holver). Diu
 | `aturan/filebrowser.toml` | Aturan File Browser, ditulis buta (auth X-Auth token-mentah, model hash-share global). |
 | `bukti/` | Probe ground truth + artefak mentah pembanding AI (lihat `bukti/README.md`). |
 | `aturan/*.lock` | Manifest endpoint yang disetujui; endpoint baru menggagalkan gerbang `--ketat`. |
+| `SYARAT-BFLA.md` | Kriteria lulus pendalaman hak/peran (BFLA), ditulis sebelum fitur dibangun. |
 | `PEMBANDING-AI.md` | Perbandingan AI-baca-kode (gpt-6.1-terra) vs pagar-akses, dengan ground truth. |

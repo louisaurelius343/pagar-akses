@@ -4,9 +4,14 @@
 
 [aplikasi]
 
+# Catatan: bagian objek per-pengguna (application/client) ditulis BUTA di uji #4 (true negative).
+# Bagian HAK/PERAN di bawah (akun admin, [jenis.pengguna_adm], [hak_fungsi]) DITAMBAH 24 Des utk uji
+# BFLA (OWASP API5). Ini BUKAN uji buta Gotify (advisory #4 sudah dibaca, diketahui non-admin=403):
+# Gotify dipakai sebagai PATOKAN FP-NOL — endpoint admin harus jadi "teruji (admin)", 0 temuan eskalasi.
 [akun]
 auth = "Basic {basic}"
 saya = { op = "GET /current/user", id = "id" }
+admin = { username = "admin", password = "admin" }   # akun ber-hak (dibuat peluncur) utk uji BFLA
 [[akun.pengguna]]
 username = "pauser"
 password = "Lab-pa-123456"
@@ -18,6 +23,7 @@ password = "Lab-pb-123456"
 application = "application"
 client = "client"
 message = "message"
+user = "pengguna_adm"          # ruas {id} setelah "user" -> objek pengguna milik admin (BFLA)
 
 [jenis.application]
 buat = "POST /application"
@@ -27,6 +33,14 @@ isi = { name = "{acak}", description = "{tanda}" }
 buat = "POST /client"
 isi = { name = "{tanda}" }
 
+# Objek ber-hak: pengguna dibuat/dikelola admin. Pemilik-dunia = admin; penyerang = pengguna biasa + anon.
+[jenis.pengguna_adm]
+hak = "admin"
+buat = "POST /user"
+isi = { name = "{tanda}", pass = "Lab-u-123456", admin = false }
+id = "id"
+lihat = ["GET /user"]          # potret admin: daftar semua pengguna (deteksi BERUBAH)
+
 # Body yang dikirim saat endpoint TULIS diuji sebagai aksi. {tanda} = tanda pengirim,
 # jadi tulisan lintas-akun yang berhasil terlihat sebagai BERUBAH pada bacaan pemilik.
 [isi]
@@ -34,15 +48,19 @@ isi = { name = "{tanda}" }
 "PUT /application/{id}" = { name = "{acak}", description = "{tanda}" }
 "POST /client" = { name = "{tanda}" }
 "PUT /client/{id}" = { name = "{tanda}" }
+"POST /user/{id}" = { name = "{tanda}", pass = "Lab-u-123456", admin = false }   # sunting pengguna (BFLA objek)
+
+# Aksi khusus-admin tanpa id objek (BFLA fungsi): admin wajib berhasil; non-admin/anon berhasil = eskalasi.
+[hak_fungsi]
+"GET /user" = { semai = "pengguna_adm" }                                          # daftar: deteksi lewat tanda bocor
+"POST /user" = { isi = { name = "{tanda}", pass = "Lab-u-123456", admin = false }, potret = ["GET /user"] }  # buat: deteksi lewat daftar admin berubah
 
 # Di luar lingkup uji buta ini. Alasan jujur; sebagian diuji terpisah secara manual.
 [kecuali]
 "POST /message" = "Kirim pesan butuh token APLIKASI (sec appToken), bukan basic-auth pengguna; penanaman pesan diuji terpisah."
 "DELETE /message/[^/]+" = "Butuh pesan tertanam lebih dulu (POST /message pakai token app); diuji terpisah."
 "(POST|DELETE) /application/[^/]+/image" = "Butuh unggah berkas gambar."
-"GET /user" = "Daftar pengguna tingkat-admin."
-"POST /user" = "Pembuatan pengguna tingkat-admin."
-"(GET|POST|DELETE) /user/[^/]+" = "Manajemen pengguna tingkat-admin (A & B non-admin); eskalasi hak diuji terpisah."
+# /user & /user/{id} TIDAK lagi dikecualikan: kini diuji sebagai endpoint ber-hak (BFLA) di atas.
 "GET /current/user" = "Akun sendiri."
 "POST /current/user/password" = "Ganti sandi sendiri."
 "GET /plugin" = "Daftar plugin."
