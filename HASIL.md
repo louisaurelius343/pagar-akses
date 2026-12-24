@@ -284,6 +284,52 @@ menandai 5 titik tak-jelas (endpoint daftar, `lihat` tanpa baca-per-id, interaks
 tanpa body, peran `{tanda}`/`{acak}`) → **semua benar & diterapkan** ke PANDUAN-ATURAN.md. Lanjutan (di luar #7):
 permukaan penuh + app benar-benar baru. Bukti mentah: [bukti/pendatang-baru/](bukti/pendatang-baru/).
 
+## Generalisasi onboarding: model TERSULIT (Gitea penuh, app ke-8, 24 Des 2026)
+Uji pendatang-baru Gotify memakai model **standar**. Pertanyaan generalisasi: cukupkah dokumen pada model
+pagar yang **paling sulit** — sumber ber-pemilik `owner/repo` (butuh `[[gabung]]`), objek bertingkat
+(repo→isu→komentar), id komentar **global** (permukaan CWE-639)? Agen konteks-segar diberi hanya dokumen +
+`spec.json` + brief netral ("layanan hosting Git", tak disebut Gitea), lalu aturannya dijalankan pada Gitea
+1.18.0 nyata vs ground truth independen.
+
+**Temuan bernuansa & jujur — model pendatang-baru BENAR, konvensi penulisan path yang menjegal.** Dua putaran
+berhenti karena galat (`KeyError: 'owner'`, lalu `'index'`): placeholder di path yang **dieksekusi**
+(`buat`/`lihat`) harus **nama jenis** tunggal (`{repo}`, `{isu}`), bukan bentuk spec `{owner}/{repo}` / nama
+parameter `{index}`. Pemodelan objek, gabung, id, dan pengecualian agen semuanya **benar**. Ini menyingkap
+**4 celah panduan nyata** (aturan `[gabung]`, placeholder=nama-jenis di path dieksekusi, `lihat` dikirim
+apa-adanya/hanya untuk daftar, bentuk kunci `[isi]`/`[kecuali]` setelah gabung) — **semua sudah diperbaiki** di
+PANDUAN-ATURAN.md.
+
+Setelah konvensi placeholder dibetulkan (sesuai panduan baru), **model aturan pendatang-baru itu mereproduksi
+positif BUTA**: `--ketat` keluar-kode 1 dengan **3 TEMUAN** = IDOR komentar via id-global (DELETE→BERUBAH,
+PATCH→BERUBAH, PATCH→BOCOR; penyerang pakai repo sendiri + id komentar korban), **cocok** ground truth
+(A PATCH→200, DELETE→204, komentar korban lenyap). **0 positif-palsu**: satu 2xx ambigu (GET isu, ternyata isu
+milik penyerang sendiri) ditandai **PERIKSA**, bukan temuan. Jadi app ke-8, di luar 7 sebelumnya, model
+tersulit, **positif-benar buta tereproduksi oleh pendatang-baru, 0 alarm palsu** — dengan catatan jujur bahwa
+model lanjutan ini **menuntut** perbaikan konvensi (tak seperti Gotify yang nol-sentuhan). Bukti:
+[bukti/pendatang-baru-gitea/](bukti/pendatang-baru-gitea/).
+
+## Simpulan menyeluruh pagar-akses
+**Tesis terbukti.** "Sesuatu yang bekerja (penguji BAC berbasis-AI/manual) bukan satu-satunya cara" — penguji
+**berbasis-aturan, tanpa AI/token saat jalan**, app-agnostik, memang bisa dibangun dan **terbukti**:
+
+1. **Deteksi nyata, bukan mainan.** Pada 8 app sungguhan (Vikunja, memos, Gitea, Gotify, File Browser, Grafana,
+   Gogs + generalisasi Gitea-penuh), penguji menemukan **positif BUTA**: BOLA hash-share File Browser, dan
+   IDOR komentar id-global Gitea (CWE-639) — keduanya ditulis **hanya dari bentuk API**, tanpa membaca advisory.
+2. **Jujur saat tak ada celah.** App yang menjaga peran dengan benar (Grafana, Gogs: dua perburuan positif BFLA →
+   dua true-negative) tak dipaksa berbunyi. **0 positif-palsu di seluruh seri**; 2xx yang tak terbukti bocor/berubah
+   selalu jadi **PERIKSA** (katup-pengaman), bukan temuan.
+3. **Dua kelas authz.** BOLA/objek (API1) **dan** BFLA/fungsi (API5) tercakup; positif buta hidup di level objek,
+   peran mainstream umumnya digerbang benar.
+4. **Bisa dipakai orang lain.** Produktisasi M1 (`--init`, `--help`, PANDUAN, gerbang CI) + **bukti empiris
+   onboarding**: pendatang-baru menulis aturan hanya dari dokumen → lulus pada model standar (Gotify, nol-sentuhan)
+   dan, pada model tersulit (Gitea), **model**-nya benar sementara uji ini mendorong 4 perbaikan dokumen nyata.
+5. **Efisiensi.** Saat jalan: nol token, deterministik, cukup cepat untuk gerbang CI (`--ketat` + `.lock`).
+
+**Batas jujur yang tersisa:** cakupan = fungsi dari aturan buatan-manusia (bukan auto-temu); hanya menguji yang
+dimodelkan. Dokumentasi model **lanjutan** (join bertingkat) baru diperbaiki — validasi-ulang oleh pendatang-baru
+segar adalah tindak lanjut terbuka. Alur authz berbasis-sesi/UI-token (mis. Readeck) di luar model `masuk`/header
+saat ini.
+
 ## Berkas
 | Berkas | Isi |
 |---|---|
@@ -291,7 +337,8 @@ permukaan penuh + app benar-benar baru. Bukti mentah: [bukti/pendatang-baru/](bu
 | `PANDUAN-ATURAN.md` | Manual menulis aturan (tiap kunci + contoh, resep auth, pohon keputusan). |
 | `RANCANGAN-ALAT.md`, `SYARAT-ALAT.md` | Rancangan & kriteria produktisasi M1 (sebelum kode). |
 | `contoh/` | `gerbang.yml` (templat GitHub Action) + `aturan-kerangka.toml` (kerangka `--init`). |
-| `bukti/pendatang-baru/` | Artefak uji onboarding (aturan buatan agen-segar, spec, brief, hasil); lihat `catatan.md`. |
+| `bukti/pendatang-baru/` | Artefak uji onboarding Gotify (aturan buatan agen-segar, spec, brief, hasil); lihat `catatan.md`. |
+| `bukti/pendatang-baru-gitea/` | Generalisasi onboarding ke model tersulit (Gitea join): aturan agen + versi diperbaiki, spec, brief, hasil; lihat `catatan.md`. |
 | `aturan/vikunja.toml` | Satu-satunya tempat endpoint Vikunja disebut. |
 | `uji/test_pagar.py` | 4 uji di aplikasi mini: 7 celah buatan berbunyi, versi aman diam. |
 | `target/vikunja.py` | Menyalakan satu versi di 127.0.0.1, data palsu, lalu dibersihkan. |

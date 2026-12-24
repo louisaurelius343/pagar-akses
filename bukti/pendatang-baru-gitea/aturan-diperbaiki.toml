@@ -1,0 +1,53 @@
+# Aturan pendatang-baru (Gitea) SETELAH perbaikan konvensi placeholder.
+# Basis = aturan.toml yang ditulis agen-segar; dua perubahan (sesuai PANDUAN yang diperbaiki):
+#  1) jenis.komentar.buat: {index} -> {isu}  (placeholder di path DIEKSEKUSI = nama jenis, bukan param spec)
+#  2) hapus `lihat` ber-id (repo/isu/komentar): potret per-id sudah otomatis dari GET ber-id di spec;
+#     path `lihat` dikirim apa adanya (placeholder tak disubstitusi), jadi hanya untuk daftar tanpa placeholder.
+# Model objek, auth, segmen, [isi], [kecuali] TIDAK diubah -- model agen sudah benar.
+
+[aplikasi]
+awalan = "/api/v1"
+
+[akun]
+auth = "Basic {basic}"
+[[akun.pengguna]]
+username = "pauser"
+password = "Lab-pa-123456"
+[[akun.pengguna]]
+username = "pbuser"
+password = "Lab-pb-123456"
+
+[[gabung]]
+dari = "{owner}/{repo}"
+ke   = "{repo}"
+
+[segmen]
+repos    = "repo"
+issues   = "isu"
+comments = "komentar"
+
+[jenis.repo]
+buat  = "POST /user/repos"
+isi   = { name = "{tanda}", private = true }
+id    = "full_name"
+
+[jenis.isu]
+buat  = "POST /repos/{repo}/issues"
+isi   = { title = "{acak}", body = "{tanda}" }
+id    = "number"
+
+[jenis.komentar]
+buat  = "POST /repos/{repo}/issues/{isu}/comments"   # {isu} = nama jenis (bukan {index})
+isi   = { body = "{tanda}" }
+id    = "id"                                          # id komentar GLOBAL -> inti uji CWE-639
+
+[isi]
+"PATCH /repos/{repo}/issues/comments/{id}" = { body = "{acak}" }
+
+[kecuali]
+"GET /version" = "Tingkat server (versi), bukan data ber-pemilik."
+"GET /user" = "Mengembalikan akun pemanggil sendiri; tak ada {id} untuk ditembus."
+"POST /user/repos" = "Membuat repo milik sendiri; dipakai sebagai `buat` repo."
+"POST /repos/{repo}/issues" = "Membuat isu milik sendiri; dipakai sebagai `buat` isu."
+"POST /repos/{repo}/issues/{index}/comments" = "Membuat komentar milik sendiri; dipakai sebagai `buat` komentar."
+"GET /repos/{repo}/issues/{index}/comments" = "Daftar koleksi per-isu; kebocoran komentar lintas-akun diuji lewat GET komentar by-id global."

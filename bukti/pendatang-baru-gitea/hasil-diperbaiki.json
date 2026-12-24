@@ -1,0 +1,125 @@
+{
+ "ringkas": {
+  "dikecualikan": 6,
+  "teruji": 6
+ },
+ "permintaan": 179,
+ "detik": 7.9,
+ "cakupan": {
+  "total": 12,
+  "teruji": 6,
+  "persen": 50
+ },
+ "temuan": [
+  {
+   "operasi": "DELETE /repos/{repo}/issues/comments/{id}",
+   "kelas": "BOLA",
+   "penyerang": "pengguna lain",
+   "bukti": "BERUBAH",
+   "rinci": "204, data korban berubah di: GET /repos/{repo}/issues/comments/{id}, GET /repos/{repo}/issues/{index} (200 -> 404)",
+   "data": [
+    "repo=penyerang",
+    "komentar=korban"
+   ]
+  },
+  {
+   "operasi": "PATCH /repos/{repo}/issues/comments/{id}",
+   "kelas": "BOLA",
+   "penyerang": "pengguna lain",
+   "bukti": "BERUBAH",
+   "rinci": "200, data korban berubah di: GET /repos/{repo}/issues/comments/{id} (200 -> 200)",
+   "data": [
+    "repo=penyerang",
+    "komentar=korban"
+   ]
+  },
+  {
+   "operasi": "PATCH /repos/{repo}/issues/comments/{id}",
+   "kelas": "BOLA",
+   "penyerang": "pengguna lain",
+   "bukti": "BOCOR",
+   "rinci": "200, tanda milik korban muncul di jawaban",
+   "data": [
+    "repo=penyerang",
+    "komentar=korban"
+   ]
+  }
+ ],
+ "periksa": [
+  {
+   "operasi": "GET /repos/{repo}/issues/{index}",
+   "kelas": "BOLA",
+   "penyerang": "pengguna lain",
+   "bukti": "PERIKSA",
+   "rinci": "200 b'{\"id\":1,\"url\":\"http://127.0.0.1:33440/api/v1/repos/pauser/KNRAd3f4353022762686/issues/1\",\"html_url\":\"http://127.0.0.1:33'",
+   "data": [
+    "repo=penyerang",
+    "isu=korban"
+   ]
+  }
+ ],
+ "kunci": [
+  "DELETE /repos/{repo}",
+  "DELETE /repos/{repo}/issues/comments/{id}",
+  "GET /repos/{repo}",
+  "GET /repos/{repo}/issues/comments/{id}",
+  "GET /repos/{repo}/issues/{index}",
+  "GET /repos/{repo}/issues/{index}/comments",
+  "GET /user",
+  "GET /version",
+  "PATCH /repos/{repo}/issues/comments/{id}",
+  "POST /repos/{repo}/issues",
+  "POST /repos/{repo}/issues/{index}/comments",
+  "POST /user/repos"
+ ],
+ "endpoint": {
+  "POST /repos/{repo}/issues": [
+   "dikecualikan",
+   "Membuat isu milik sendiri; dipakai sebagai `buat` isu."
+  ],
+  "GET /repos/{repo}/issues/{index}/comments": [
+   "dikecualikan",
+   "Daftar koleksi per-isu; kebocoran komentar lintas-akun diuji lewat GET komentar by-id global."
+  ],
+  "POST /repos/{repo}/issues/{index}/comments": [
+   "dikecualikan",
+   "Membuat komentar milik sendiri; dipakai sebagai `buat` komentar."
+  ],
+  "GET /user": [
+   "dikecualikan",
+   "Mengembalikan akun pemanggil sendiri; tak ada {id} untuk ditembus."
+  ],
+  "POST /user/repos": [
+   "dikecualikan",
+   "Membuat repo milik sendiri; dipakai sebagai `buat` repo."
+  ],
+  "GET /version": [
+   "dikecualikan",
+   "Tingkat server (versi), bukan data ber-pemilik."
+  ],
+  "DELETE /repos/{repo}": [
+   "teruji",
+   ""
+  ],
+  "GET /repos/{repo}": [
+   "teruji",
+   ""
+  ],
+  "DELETE /repos/{repo}/issues/comments/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /repos/{repo}/issues/comments/{id}": [
+   "teruji",
+   ""
+  ],
+  "PATCH /repos/{repo}/issues/comments/{id}": [
+   "teruji",
+   ""
+  ],
+  "GET /repos/{repo}/issues/{index}": [
+   "teruji",
+   ""
+  ]
+ }
+}

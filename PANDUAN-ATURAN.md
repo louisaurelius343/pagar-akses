@@ -36,9 +36,12 @@ Tiap endpoint berakhir di salah satu keadaan:
 | **dikecualikan** | Sengaja di luar lingkup, dengan alasan tertulis di `[kecuali]`. |
 
 Penanda: `{tanda}` = penanda korban, **dicari di jawaban penyerang** → BOCOR; taruh di satu field isi.
-`{acak}` = nilai unik yang **menjamin berubah**, untuk deteksi BERUBAH. Di body tulis (lihat `[isi]`): pakai
-`{tanda}` pada field penanda dan `{acak}` pada field yang mesti berubah; untuk objek **berfield-tunggal**,
-utamakan `{acak}` agar perubahan terdeteksi.
+`{acak}` = nilai unik yang **menjamin berubah**, untuk deteksi BERUBAH. Dua tempat, dua aturan:
+- Di `isi` **membuat objek** (`[jenis.X]`): pakai `{tanda}` — objek korban harus membawa penanda agar BOCOR
+  bisa terdeteksi saat penyerang membacanya. Pastikan field penanda itu **muncul kembali di jawaban baca**
+  (`lihat`); kalau skema respons tak mengembalikannya, pindahkan penanda ke field yang dikembalikan.
+- Di `[isi]` **aksi tulis penyerang** (PATCH/PUT/POST): pakai `{acak}` pada field yang mesti berubah; untuk
+  objek **berfield-tunggal**, pakai `{acak}` agar perubahan terdeteksi.
 
 ---
 
@@ -106,6 +109,9 @@ Penampung di `isi` akun: `{nama}`, `{sandi}` (dan setelah login: `{token}`, `{id
 ### `[segmen]` — memetakan path ke jenis
 Petakan **ruas path tepat sebelum `{id}`** ke nama jenis. Untuk `/catatan/{id}` → `catatan = "catatan"`.
 Untuk id bertingkat mid-path juga bisa; ruas sebelum tiap `{..}` yang dikenali akan dipetakan.
+Pemetaan memakai **nama ruas path**, bukan nama placeholder. Jadi `/issues/{index}` dipetakan oleh
+`issues = "isu"` walau placeholder-nya `{index}`; dan field id objeknya boleh bernama lain lagi
+(`id = "number"`). Yang penting: ruas `issues` → jenis `isu`, bukan kata "index"/"number".
 
 ### `[jenis.X]` — cara membuat & mengenali objek jenis X
 - `buat` — `"METODE /path"` untuk membuat objek milik seseorang.
@@ -113,13 +119,23 @@ Untuk id bertingkat mid-path juga bisa; ruas sebelum tiap `{..}` yang dikenali a
 - `id` — json path ke id objek di jawaban `buat` (bawaan `"id"`).
 - `id_op` — bila jawaban `buat` tak memuat id: GET ini untuk mengambilnya (mis. unggah berkas).
 - `id_akhir` — `true` → ambil ruas terakhir id bergaya nama-sumber (`"memos/abc"` → `"abc"`, gaya AIP).
-- `lihat` — daftar GET milik pemilik sebagai **potret** (untuk deteksi BERUBAH), mis. `["GET /catatan/{id}"]`.
-  Bila app **tak punya** baca-per-id, endpoint **daftar** sah dipakai: `lihat = ["GET /catatan"]` — potret
-  membandingkan isi daftar, jadi penghapusan/perubahan objek korban tetap terdeteksi.
+- `lihat` — GET tambahan milik pemilik sebagai **potret** untuk deteksi BERUBAH. **Penting:** path `lihat`
+  dikirim **apa adanya**, tanpa substitusi placeholder — jadi pakai hanya untuk endpoint **daftar tanpa
+  placeholder**, mis. `lihat = ["GET /catatan"]`; potret membandingkan isi daftar, jadi penghapusan/perubahan
+  objek korban tetap terdeteksi. Untuk baca **per-id** kamu **tak perlu** `lihat` sama sekali: setiap `GET`
+  ber-id di spec (mis. `GET /catatan/{id}`) **otomatis** jadi potret per-objek. Jadi pada app yang sudah punya
+  baca-per-id, biarkan `lihat` kosong — menambah `lihat = ["GET /catatan/{id}"]` tak berguna (placeholder tak
+  disubstitusi → 404).
 - `hak = "admin"` — objek ini khusus-admin (dipakai untuk eskalasi BFLA berbasis objek).
 - `nilai` — id objek = **nilai field akun** (mis. `nilai = "nama"` → objeknya adalah username). Menandai jenis
   **publik** (bukan privat), jadi 2xx lintas-akun **tidak** otomatis mencurigakan.
 - `sesudah` — langkah tambahan setelah `buat`: daftar `{ op, isi }`.
+
+**Placeholder di `buat`/`sesudah` (path yang DIEKSEKUSI):** setiap `{x}` di sini adalah **nama jenis** — pagar
+membuat/mengambil objek jenis `x` lebih dulu lalu memasang id-nya. Jadi tulis **nama jenis** (`{repo}`, `{isu}`,
+`{komentar}`), **bukan** nama parameter spec (`{index}`, `{id}`). Menulis nama yang bukan jenis → pagar berhenti
+dengan `KeyError`. (Beda dengan kunci `[isi]`/`[kecuali]`, yang **dicocokkan** atas path spec — di sana nama
+parameter spec yang dipakai, mis. `PATCH /x/issues/comments/{id}`.)
 
 ### `[isi]` — body untuk aksi tulis
 Peta `"METODE /path"` → body, untuk POST/PUT/PATCH yang perlu badan. Contoh:
@@ -152,8 +168,23 @@ Mengecualikan endpoint **tidak** menonaktifkannya sebagai mekanisme: op yang sam
 vektor serang tersendiri. Jadi lumrah `POST /catatan` atau `GET /catatan` muncul di `[kecuali]` **sekaligus**
 dirujuk sebagai `buat`/`lihat`.
 
+Dua catatan pola:
+- Pola dicocokkan atas **kunci setelah `[gabung]`** — jadi tulis bentuk sudah-tergabung
+  (`POST /repos/{repo}/issues`), **bukan** bentuk asli spec (`POST /repos/{owner}/{repo}/issues`), atau pola
+  tak akan cocok dan endpoint jadi **TANPA ATURAN** (gerbang gagal).
+- Brace `{` / `}` diperlakukan **harfiah** oleh regex Python selama bukan kuantifier seperti `{2}` atau
+  `{1,3}`. Jadi `GET /repos/{repo}` aman ditulis apa adanya; tak perlu di-escape.
+
 ### Lanjutan (jarang perlu di awal)
-- `[gabung]` — satukan ruas path, mis. `{owner}/{repo}` jadi satu id: `[[gabung]] dari = "{owner}/{repo}"`, `ke = "{repo}"`.
+- `[gabung]` — satukan dua ruas path yang bersama menunjuk **satu** objek (mis. `{owner}/{repo}`) jadi satu
+  placeholder: `[[gabung]] dari = "{owner}/{repo}"`, `ke = "{repo}"`. Sesudah digabung:
+  - **Pakai hanya placeholder tunggal `{repo}` di SEMUA path aturanmu** (`buat`, `lihat`, `[isi]`, `[hak_fungsi]`,
+    `[kecuali]`). **Jangan tulis `{owner}` lagi** — pagar mencoba menafsirkannya sebagai objek dan berhenti
+    dengan galat `KeyError: owner`.
+  - **Nilai `{repo}` adalah id penuh termasuk garis miring**: set `id = "full_name"` yang bernilai `"owner/nama"`;
+    nilai utuh itu mengisi `/repos/{repo}` menjadi `/repos/owner/nama`. `[segmen]` tetap memetakan ruas `repos`.
+  - Objek **anak** (isu dalam repo, komentar dalam isu) otomatis dibuat lebih dulu saat path `buat` memuat
+    placeholder induknya, mis. `buat = "POST /repos/{repo}/issues"` (bukan `/repos/{owner}/{repo}/issues`).
 - `[pecah]` — satu path diuji beberapa varian parameter: `"/x/{id}" = [ {...}, {...} ]`.
 - `[param]` — override jenis per parameter untuk satu op: `"GET /x/{id}" = { id = "jenis_lain" }`.
 - `[siapkan]` — langkah persiapan sebelum op tertentu (per nama/kunci op): daftar `{ op, isi }`.

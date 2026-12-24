@@ -1,0 +1,66 @@
+# Aturan pagar-akses untuk layanan hosting Git (seperti GitHub mini).
+# Auth: HTTP Basic, dua akun pra-sedia setara (pauser / pbuser).
+# Objek per-pengguna bertingkat: repo -> isu -> komentar.
+# Model bukti: BOCOR ({tanda} korban muncul di jawaban penyerang),
+# BERUBAH (potret korban berubah), PERIKSA (2xx tak terbukti -> manusia),
+# teruji / tidak teruji.
+#
+# CATATAN GABUNG: {owner}/{repo} digabung jadi SATU placeholder {repo}.
+# Sesudah digabung, SEMUA path di bawah memakai {repo} saja (nilai = full_name
+# "owner/nama", lengkap dengan garis miring). Menulis {owner} akan membuat pagar
+# berhenti dengan KeyError: owner.
+
+[aplikasi]
+awalan = "/api/v1"                  # basePath spec; path di spec belum memuatnya
+
+[akun]
+auth = "Basic {basic}"             # Authorization: Basic base64(nama:sandi); {basic} otomatis
+
+# Dua akun uji pra-sedia (A penyerang, B korban). Auth Basic -> tak perlu `masuk`.
+[[akun.pengguna]]
+username = "pauser"
+password = "Lab-pa-123456"
+[[akun.pengguna]]
+username = "pbuser"
+password = "Lab-pb-123456"
+
+# {owner}/{repo} bersama menunjuk SATU objek repo -> gabung jadi placeholder {repo}.
+[[gabung]]
+dari = "{owner}/{repo}"
+ke   = "{repo}"
+
+[segmen]
+repos    = "repo"        # /repos/{repo}                 -> jenis repo (ruas `repos` tetap dipetakan)
+issues   = "isu"         # /repos/{repo}/issues/{index}  -> jenis isu (index = number per-repo)
+comments = "komentar"    # /repos/{repo}/issues/comments/{id} -> jenis komentar (id GLOBAL)
+
+[jenis.repo]
+buat  = "POST /user/repos"
+isi   = { name = "{tanda}", private = true }    # `name` dikembalikan di jawaban -> penanda BOCOR
+id    = "full_name"                             # "owner/nama" lengkap; mengisi /repos/{repo}
+lihat = ["GET /repos/{repo}"]                   # potret pemilik -> deteksi BERUBAH (mis. dihapus)
+
+[jenis.isu]
+buat  = "POST /repos/{repo}/issues"             # {repo} memicu repo induk dibuat lebih dulu
+isi   = { title = "{acak}", body = "{tanda}" }  # body = penanda korban; title = nilai unik (wajib)
+id    = "number"                                # indeks isu per-repo, mengisi {index}
+lihat = ["GET /repos/{repo}/issues/{index}"]
+
+[jenis.komentar]
+buat  = "POST /repos/{repo}/issues/{index}/comments"  # {repo}+{index} memicu repo & isu lebih dulu
+isi   = { body = "{tanda}" }                    # objek berfield-tunggal; body = penanda korban
+id    = "id"                                    # id komentar GLOBAL (unik lintas semua repo)
+lihat = ["GET /repos/{repo}/issues/comments/{id}"]
+
+[isi]
+# Body aksi TULIS penyerang. Komentar berfield-tunggal -> pakai {acak} agar BERUBAH terdeteksi.
+"PATCH /repos/{repo}/issues/comments/{id}" = { body = "{acak}" }
+
+[kecuali]
+# Pola dicocokkan atas kunci SETELAH gabung -> tulis bentuk {repo} (bukan {owner}/{repo}).
+"GET /version" = "Tingkat server (versi), bukan data ber-pemilik."
+"GET /user" = "Mengembalikan akun pemanggil sendiri; tak ada {id} untuk ditembus, tak ada vektor lintas-akun."
+"POST /user/repos" = "Membuat repo milik sendiri; dipakai sebagai `buat` repo, tak ada korban untuk ditembus."
+"POST /repos/{repo}/issues" = "Membuat isu milik sendiri; dipakai sebagai `buat` isu."
+"POST /repos/{repo}/issues/{index}/comments" = "Membuat komentar milik sendiri; dipakai sebagai `buat` komentar."
+"GET /repos/{repo}/issues/{index}/comments" = "Daftar koleksi per-isu (tanpa {id} objek); kebocoran komentar lintas-akun sudah diuji lewat GET komentar by-id global."
