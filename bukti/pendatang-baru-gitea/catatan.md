@@ -60,7 +60,7 @@ Nuansa nyata: Gitea 1.18.0 memblokir **baca** komentar via id-global lewat repo 
 memblokir **sunting/hapus** — persis yang pagar laporkan (BERUBAH, bukan BOCOR-saat-baca).
 
 ## Simpulan uji ini
-- **Positif-benar BUTA tereproduksi** pada app ke-8 (di luar 7 app sebelumnya) oleh **model** seorang pendatang
+- **Positif-benar BUTA tereproduksi** pada Gitea (app yang sama dengan uji #3, permukaan lebih luas) oleh **model** seorang pendatang
   baru yang hanya membaca dokumen — pada model TERSULIT pagar, dengan 0 positif-palsu (katup PERIKSA bekerja).
 - **Namun jujur:** berbeda dari Gotify (model standar, lulus sekali jalan, nol sentuhan), model join tingkat-tinggi
   ini **menuntut perbaikan konvensi** (4 celah panduan di atas). Pemodelan pendatang-baru benar, tapi penulisan

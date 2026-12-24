@@ -16,6 +16,8 @@ jobs:
           python-version: "3.12"
       - name: Jalankan uji penguji
         run: python -m unittest discover -s uji -v
+      - name: Jalankan demo di README
+        run: python contoh/demo.py
 
   # ----------------------------------------------------------------------------
   # Templat gerbang akses untuk APP SENDIRI. Jadikan langkah di pipeline app-mu:

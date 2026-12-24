@@ -103,7 +103,7 @@ Tiga fitur umum yang dipaksa muncul (dipakai ulang, bukan tambalan khusus Gitea)
 | memos 26.11.3 | nama-sumber | ya | true negative, 0 FP (tak ada bug utk ditemukan) |
 | Gitea 1.18.0 | ber-owner | ya | true negative **dalam lingkup** (dikonfirmasi 12 endpoint), 0 FP; bug era itu ada tapi di luar model/lingkup |
 | Gotify 2.4.0 | ber-owner (Basic, akun admin) | ya | true negative (semua lintas-akun 404), 0 FP; bug in-range era (GHSA-3hcj) di luar model (CWE-620 akun-sendiri) |
-| File Browser 2.23.0 | hash-share global (X-Auth) | ya | **DETEKSI BUTA POSITIF**: IDOR hapus-share lintas-pengguna (CWE-639), terkonfirmasi sumber, **tak ada di DB advisory** |
+| File Browser 2.23.0 | hash-share global (X-Auth) | ya | **DETEKSI BUTA POSITIF**: IDOR hapus-share lintas-pengguna (CWE-639), terkonfirmasi sumber; sudah tercatat sebagai CVE-2025-64523 (koreksi 24 Des) |
 | Grafana 8.5.0 | ber-hak **BFLA** (Basic, server-admin) | ya | **true negative buta**: Viewer/anon 403 di 6 fungsi server-admin, 0 FP; app ke-6, server-admin terkunci rapat |
 | Gogs 0.12.3 | ber-hak **BFLA** (Basic, site-admin) | ya | **true negative buta**: pengguna biasa/anon 403 di buat/hapus akun, 0 FP; app ke-7, site-admin terkunci |
 
@@ -180,17 +180,17 @@ share B (`GET /api/shares`) berubah dari berisi → kosong. **IDOR/BOLA, CWE-639
 hapus-by-hash **tanpa cek pemilik/keberadaan**); B hapus miliknya = sah (baseline). → **terkonfirmasi, 0 FP.**
 
 **Advisory & sumber (dibuka SETELAH kunci):**
-- **Tak ada GHSA** untuk "hapus share pengguna lain". 20+ advisory File Browser lain (traversal, simlink,
-  DoS, signup-root, dll); yang terdekat (GHSA-r6pg) soal menghapus *berkas* yang menyisakan link share —
-  bukan hapus-share lintas-pengguna — dan mulai 2.63.6. Jadi pagar menemukan IDOR **yang tak terkatalog**.
+- **Koreksi 24 Des 2026:** versi awal catatan ini menulis "tak ada GHSA" dan "tak terkatalog". **Itu salah.** Celah ini
+  sudah terbit 11 Nov 2025 sebagai **GHSA-6cqf-cfhv-659g / CVE-2025-64523** ("IDOR in Share Deletion Function",
+  kena ≤ 2.45.0, diperbaiki 2.45.1). Pencarian awal melewatkannya; ketahuan saat daftar advisory lengkap dibaca ulang.
 - **Sumber memastikan akar + perbaikan:** di v2.23.0 `shareDeleteHandler` = `d.store.Share.Delete(hash)`
-  **tanpa cek pemilik**; versi terkini (2.63.23) menambah persis cek yang hilang:
-  `if link.UserID != d.user.ID && !d.user.Perm.Admin { return ditolak }`. Bug nyata di 2.23.0, diperbaiki diam-diam kemudian.
+  **tanpa cek pemilik**; commit `291223b3` (rilis 2.45.1) menambah persis cek yang hilang:
+  `if link.UserID != d.user.ID && !d.user.Perm.Admin { return ditolak }`. Bug nyata di 2.23.0.
 
-**Arti — inilah bukti yang dikejar.** pagar-akses menemukan **IDOR tukar-pemilik nyata secara BUTA**
-(tanpa baca advisory), **deterministik, tanpa token**, di app/domain/skema-auth baru — dan bug itu **tak
-ada di basis data advisory**. Bukan menemukan ulang yang sudah dibaca (seperti Vikunja), bukan true negative
-(memos/Gotify): ini **deteksi positif buta** yang dikonfirmasi oleh kode sumber.
+**Arti (setelah koreksi):** pagar-akses menemukan ulang **IDOR tukar-pemilik yang nyata** di app/domain/skema-auth baru, tanpa
+advisory dibuka lebih dulu dan tanpa token saat uji. Ini **penemuan ulang**, bukan celah baru. Asisten AI ikut menyusun
+aturan, jadi tak bisa dikesampingkan bahwa ia pernah melihat advisory itu di data latihnya. Studi kasus:
+[docs/case-study-file-browser.md](docs/case-study-file-browser.md).
 
 ## Generalitas penguji (tetap tanpa AI, tetap app-agnostik)
 Lima app teruji dengan **empat skema auth** lewat TOML saja, inti `pagar.py` tak tahu aplikasi apa pun:
@@ -284,7 +284,7 @@ menandai 5 titik tak-jelas (endpoint daftar, `lihat` tanpa baca-per-id, interaks
 tanpa body, peran `{tanda}`/`{acak}`) → **semua benar & diterapkan** ke PANDUAN-ATURAN.md. Lanjutan (di luar #7):
 permukaan penuh + app benar-benar baru. Bukti mentah: [bukti/pendatang-baru/](bukti/pendatang-baru/).
 
-## Generalisasi onboarding: model TERSULIT (Gitea penuh, app ke-8, 24 Des 2026)
+## Generalisasi onboarding: model TERSULIT (Gitea penuh, 24 Des 2026)
 Uji pendatang-baru Gotify memakai model **standar**. Pertanyaan generalisasi: cukupkah dokumen pada model
 pagar yang **paling sulit** — sumber ber-pemilik `owner/repo` (butuh `[[gabung]]`), objek bertingkat
 (repo→isu→komentar), id komentar **global** (permukaan CWE-639)? Agen konteks-segar diberi hanya dokumen +
@@ -303,8 +303,8 @@ Setelah konvensi placeholder dibetulkan (sesuai panduan baru), **model aturan pe
 positif BUTA**: `--ketat` keluar-kode 1 dengan **3 TEMUAN** = IDOR komentar via id-global (DELETE→BERUBAH,
 PATCH→BERUBAH, PATCH→BOCOR; penyerang pakai repo sendiri + id komentar korban), **cocok** ground truth
 (A PATCH→200, DELETE→204, komentar korban lenyap). **0 positif-palsu**: satu 2xx ambigu (GET isu, ternyata isu
-milik penyerang sendiri) ditandai **PERIKSA**, bukan temuan. Jadi app ke-8, di luar 7 sebelumnya, model
-tersulit, **positif-benar buta tereproduksi oleh pendatang-baru, 0 alarm palsu** — dengan catatan jujur bahwa
+milik penyerang sendiri) ditandai **PERIKSA**, bukan temuan. Jadi pada model
+tersulit (app yang sama dengan uji #3, permukaan lebih luas), **positif-benar buta tereproduksi oleh pendatang-baru, 0 alarm palsu** — dengan catatan jujur bahwa
 model lanjutan ini **menuntut** perbaikan konvensi (tak seperti Gotify yang nol-sentuhan). Bukti:
 [bukti/pendatang-baru-gitea/](bukti/pendatang-baru-gitea/).
 
@@ -312,9 +312,10 @@ model lanjutan ini **menuntut** perbaikan konvensi (tak seperti Gotify yang nol-
 **Tesis terbukti.** "Sesuatu yang bekerja (penguji BAC berbasis-AI/manual) bukan satu-satunya cara" — penguji
 **berbasis-aturan, tanpa AI/token saat jalan**, app-agnostik, memang bisa dibangun dan **terbukti**:
 
-1. **Deteksi nyata, bukan mainan.** Pada 8 app sungguhan (Vikunja, memos, Gitea, Gotify, File Browser, Grafana,
-   Gogs + generalisasi Gitea-penuh), penguji menemukan **positif BUTA**: BOLA hash-share File Browser, dan
-   IDOR komentar id-global Gitea (CWE-639) — keduanya ditulis **hanya dari bentuk API**, tanpa membaca advisory.
+1. **Deteksi nyata, bukan mainan.** Pada 7 app sungguhan (Vikunja, memos, Gitea, Gotify, File Browser, Grafana,
+   Gogs), penguji menemukan satu **positif buta**: BOLA hash-share File Browser (CVE-2025-64523). IDOR komentar id-global
+   Gitea (CWE-639) **tidak dihitung buta**: lingkupnya sengaja diperluas ke kelas itu, lalu direproduksi oleh
+   pendatang-baru setelah konvensi placeholder dibetulkan.
 2. **Jujur saat tak ada celah.** App yang menjaga peran dengan benar (Grafana, Gogs: dua perburuan positif BFLA →
    dua true-negative) tak dipaksa berbunyi. **0 positif-palsu di seluruh seri**; 2xx yang tak terbukti bocor/berubah
    selalu jadi **PERIKSA** (katup-pengaman), bukan temuan.
@@ -323,7 +324,12 @@ model lanjutan ini **menuntut** perbaikan konvensi (tak seperti Gotify yang nol-
 4. **Bisa dipakai orang lain.** Produktisasi M1 (`--init`, `--help`, PANDUAN, gerbang CI) + **bukti empiris
    onboarding**: pendatang-baru menulis aturan hanya dari dokumen → lulus pada model standar (Gotify, nol-sentuhan)
    dan, pada model tersulit (Gitea), **model**-nya benar sementara uji ini mendorong 4 perbaikan dokumen nyata.
-5. **Efisiensi.** Saat jalan: nol token, deterministik, cukup cepat untuk gerbang CI (`--ketat` + `.lock`).
+5. **Efisiensi.** Saat jalan: nol token, keputusan tanpa unsur acak, cukup cepat untuk gerbang CI (`--ketat` + `.lock`).
+
+**Kestabilan lintas-lari (diukur 24 Des 2026, 9 lari per versi):** temuan identik di semua lari (Vikunja 2.1.0, 2.3.0, File
+Browser). Jumlah endpoint teruji **tidak** selalu sama: 5 dari 9 lari Vikunja 2.1.0 dan 1 dari 9 lari 2.3.0 punya satu
+endpoint tambahan yang tidak teruji, karena data yang baru dibuat belum terbaca. File Browser 9/9 sama. Akibatnya `--ketat`
+bisa gagal sesekali tanpa perubahan kode; penyiapan data belum punya coba-ulang.
 
 **Batas jujur yang tersisa:** cakupan = fungsi dari aturan buatan-manusia (bukan auto-temu); hanya menguji yang
 dimodelkan. Dokumentasi model **lanjutan** (join bertingkat) baru diperbaiki — validasi-ulang oleh pendatang-baru
@@ -340,7 +346,7 @@ saat ini.
 | `bukti/pendatang-baru/` | Artefak uji onboarding Gotify (aturan buatan agen-segar, spec, brief, hasil); lihat `catatan.md`. |
 | `bukti/pendatang-baru-gitea/` | Generalisasi onboarding ke model tersulit (Gitea join): aturan agen + versi diperbaiki, spec, brief, hasil; lihat `catatan.md`. |
 | `aturan/vikunja.toml` | Satu-satunya tempat endpoint Vikunja disebut. |
-| `uji/test_pagar.py` | 4 uji di aplikasi mini: 7 celah buatan berbunyi, versi aman diam. |
+| `uji/test_pagar.py` | 10 uji di aplikasi mini: 7 celah kepemilikan dan 1 celah peran berbunyi, versi aman diam, gerbang CI diperiksa. |
 | `target/vikunja.py` | Menyalakan satu versi di 127.0.0.1, data palsu, lalu dibersihkan. |
 | `target/jalankan.py` | Menyalakan + menguji + menyimpan hasil. |
 | `target/buktikan.py` | Verifikasi independen Vikunja dengan permintaan mentah (ground truth). |

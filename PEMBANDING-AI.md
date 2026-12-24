@@ -24,7 +24,7 @@ Di sinilah kelemahannya muncul. **Tidak stabil:** Run 1 = **5** temuan, Run 2 = 
 | Menemukan bug nyata (1.18.0) | Ya (4 fungsi, termasuk deprecated) | Ya (PATCH+DELETE; deprecated tak dilingkupi) |
 | Alarm palsu di file rentan | 0 | 0 |
 | Perilaku di kode **tambalan** | **tidak stabil** (5 lalu 1), klaim spekulatif tak terkonfirmasi | **diam** (tak ada perubahan teramati → tak ada BERUBAH) — terbukti empiris di Vikunja 2.1→2.3 |
-| Determinisme | tidak (5 vs 1 di file tambalan) | ya secara konstruksi — tak ada keacakan di keputusan lolos/gagal (penanda `{acak}` hanya untuk keunikan, tak memengaruhi hasil); keseragaman byte lintas-lari belum diukur formal |
+| Determinisme | tidak (5 vs 1 di file tambalan) | ya secara konstruksi — tak ada keacakan di keputusan lolos/gagal (penanda `{acak}` hanya untuk keunikan, tak memengaruhi hasil); diukur 24 Des: temuan identik di 9 lari, tetapi jumlah endpoint teruji bisa bergeser satu di Vikunja (lihat HASIL.md) |
 | Konfirmasi temuan | **tidak** — inferensi; tiap temuan = klaim yang perlu triase | **ya** — benar-benar menghapus/menyunting data korban lalu mengukur efeknya |
 | Melihat kontrol lintas-berkas (middleware) | tidak (hanya teks dalam konteks) | tak relevan — menguji perilaku, bukan tahu di mana ceknya |
 | Token per lari | ~5–6k untuk **satu** berkas; handler API Gitea ≈ 92 berkas ≈ 674 KB ≈ **~200 rb token** untuk ditinjau sekaligus tiap review ulang (perkiraan dari ukuran sumber, bukan diukur end-to-end) | **0** |
