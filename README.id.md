@@ -50,7 +50,8 @@ tiap kunci TOML: **[PANDUAN-ATURAN.md](PANDUAN-ATURAN.md)**.
 - Butuh app yang bisa dijalankan + aturan; bukan analisis statis.
 - Hasil bergantung pada kestabilan app. Dalam 9 kali ulang per versi (24 Des 2026), temuannya selalu sama, tetapi jumlah
   endpoint yang teruji tidak: pada 5 dari 9 lari Vikunja 2.1.0 dan 1 dari 9 lari 2.3.0, satu endpoint tambahan tidak teruji
-  karena data yang baru dibuat belum terbaca. Mode `--ketat` menggagalkan build pada keadaan itu.
+  karena basis data aplikasinya sendiri sesekali terkunci (data gagal tersimpan, atau `404` sesaat untuk data baru).
+  Mode `--ketat` menggagalkan build pada keadaan itu. `404` sesaat saat serangan juga bisa menyembunyikan celah nyata.
 - Kelas yang didukung: aksi pada objek ber-id (di path/body), termasuk id-sub global di induk salah. Alur
   berlapis (mis. PR/review) perlu pemodelan tambahan.
 

@@ -328,7 +328,9 @@ model lanjutan ini **menuntut** perbaikan konvensi (tak seperti Gotify yang nol-
 
 **Kestabilan lintas-lari (diukur 24 Des 2026, 9 lari per versi):** temuan identik di semua lari (Vikunja 2.1.0, 2.3.0, File
 Browser). Jumlah endpoint teruji **tidak** selalu sama: 5 dari 9 lari Vikunja 2.1.0 dan 1 dari 9 lari 2.3.0 punya satu
-endpoint tambahan yang tidak teruji, karena data yang baru dibuat belum terbaca. File Browser 9/9 sama. Akibatnya `--ketat`
+endpoint tambahan yang tidak teruji. Penyebabnya di 2.1.0: basis data SQLite Vikunja sesekali terkunci, sehingga unggahan dijawab
+200 berisi "database is locked" tanpa tersimpan, atau tulisan ke data baru dijawab 404 selama beberapa milidetik. `404`
+sesaat itu juga bisa menyembunyikan celah bila mengenai serangan; ini belum ditangani. File Browser 9/9 sama. Akibatnya `--ketat`
 bisa gagal sesekali tanpa perubahan kode; penyiapan data belum punya coba-ulang.
 
 **Batas jujur yang tersisa:** cakupan = fungsi dari aturan buatan-manusia (bukan auto-temu); hanya menguji yang

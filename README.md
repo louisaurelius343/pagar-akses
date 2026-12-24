@@ -38,7 +38,7 @@ Fixed build: the parent notebook is checked
 ## How it decides
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Create victim data<br/>with a random marker] --> B[Snapshot it<br/>as the victim]
     B --> C[Attack as another user<br/>and anonymously]
     C --> D{What happened?}
@@ -80,7 +80,9 @@ the rules, so I cannot rule out that it had seen some of these flaws in its trai
   endpoints you care about, not a scanner that finds everything.
 - **Results depend on the app being stable.** In nine repeated runs per version, the findings were identical every time,
   but the number of testable endpoints was not: in 5 of 9 runs on Vikunja 2.1.0 and 1 of 9 on 2.3.0, one extra endpoint
-  could not be tested because data just created was not readable yet. Strict mode fails the build in that case.
+  could not be tested. On 2.1.0 the app's own database locks under load: it sometimes fails to save data, or briefly
+  answers `404` for data it has just created. Strict mode fails the build when an endpoint cannot be tested. A brief
+  `404` during an attack could also hide a real flaw, so a clean result on an unstable app is weaker evidence.
 - **It writes and deletes data**, so it refuses any host other than localhost. Use a development copy with fake data.
 - Rule files, messages and most documents are in Indonesian for now.
 
